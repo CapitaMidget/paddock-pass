@@ -20,7 +20,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p site && cp index.html site/ && python3 update_news.py
+      - run: mkdir -p site && cp index.html results.js site/ && python3 update_news.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
