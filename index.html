@@ -95,6 +95,19 @@ a.cal{color:var(--accent);display:inline-block;padding:12px 0 11px}
 .key p+p{margin-top:6px}
 #keys h2{font-size:28px;margin:12px 0 2px}
 .card.go{justify-content:center;font-weight:700;color:var(--accent)}
+/* race day */
+.demo{margin-bottom:12px}.demo label{margin-top:0;font-size:13px;color:var(--mute)}
+.hero.ev{display:block;width:100%;padding:0;text-align:left;border:0;font:inherit;margin-bottom:12px}
+.hero.ev>.evh{padding:14px 16px 12px}.hero.ev h2{font-size:28px;margin:0 0 2px}
+.hero.ev>.now{background:var(--c,#2c4a7c);padding:12px 16px;display:grid;gap:1px}
+.hero.ev>.now+.now{border-top:2px solid #1c3157}
+.now .m{color:#fff}.now .name{font-size:26px}.now b{font-size:17px}
+.more{display:block;padding:12px 16px;font-weight:700}
+.tl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tl li{display:flex;gap:10px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line)}.tl li:last-child{border:0}
+.tl .t{flex:none;width:72px;font-variant-numeric:tabular-nums}.tl i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.tl .d{font-weight:700;background:var(--bg)}.tl .done{color:var(--mute)}.tl .done i{opacity:.45}
+.tl .live{display:inline-block;background:var(--c);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px}
 /* round results */
 .tabs{display:flex;overflow-x:auto;margin:0 -16px;padding:0 12px;scrollbar-width:none}
 .tabs button{flex:none!important;padding:8px 12px 4px!important}
@@ -141,6 +154,7 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 <section id="search" hidden><input id="q" type="search" placeholder="Search a series, driver or car number" autocomplete="off" aria-label="Search a series, driver or car number"><div id="hits"></div></section>
 <section id="favs" hidden><h2>Favourites</h2><div id="favlist"></div></section>
 <section id="day" hidden></section>
+<section id="event" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
 <section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
@@ -198,21 +212,22 @@ delete C["Touring Car Masters"];
 const RES=window.RES||{};
 /* What's at stake: the championship as it stood before race k, and the two things worth knowing.
    Uses only what was known then: earlier results, qualifying and the points scale. */
-function before(c,n,k){const x=RES[c],st=x.stake,id=(n,k)=>n+" Race "+k;
+function before(c,n,k,noGrid){const x=RES[c],st=x.stake,id=(n,k)=>n+" Race "+k;
 const val=(n,k,p)=>(st.scale[st.fmt[n-1]][p-1]||0)*(st.half.includes(id(n,k))?.5:1);
 const got=(q,n,k)=>{const p=+(x.grid[q]||{})[id(n,k)];return p?val(n,k,p):0};
-const ss=x.rounds[n-1][3],ql=(ss.find(s=>s[0]==="Qualifying")||[0,[]])[1].filter(r=>!r[5]);
+const ss=x.rounds[n-1][3],sheet=(ss.find(s=>s[0]==="Qualifying")||[0,[]])[1].filter(r=>!r[5]);
 /* drivers missing this round still hold their championship place, but cannot score */
-const field=[...ql.map(r=>r[1]),...x.standings.map(r=>r[0]).filter(q=>!ql.some(r=>r[1]===q))];
+const ql=sheet.length?sheet:x.standings;if(!sheet.length)noGrid=true;
+const field=[...ql.map(r=>sheet.length?r[1]:r[0]),...x.standings.map(r=>r[0]).filter(q=>sheet.length&&!ql.some(r=>r[1]===q))];
 let ds=field.map((num,i)=>{let pts=0,wk=0;for(let a=1;a<=n;a++)for(let b=1;b<=(a<n?st.races[a-1]:k-1);b++){const g=got(num,a,b);pts+=g;if(a===n)wk+=g}return{num,name:x.who[num],pts,wk,q:i+1,start:0,here:i<ql.length}}).filter(d=>d.here||d.pts);
 const on=ds.filter(d=>d.here);
 /* the regulations: race 1 on qualifying, race 3 on points from races 1 and 2; race 2 uses second-best laps, which we do not have */
-if(k===1)on.forEach(d=>d.start=d.q);if(k===3)[...on].sort((a,b)=>b.wk-a.wk||a.q-b.q).forEach((d,i)=>d.start=i+1);
+if(k===1&&!noGrid)on.forEach(d=>d.start=d.q);if(k===3)[...on].sort((a,b)=>b.wk-a.wk||a.q-b.q).forEach((d,i)=>d.start=i+1);
 ds.sort((a,b)=>b.pts-a.pts).forEach((d,i)=>d.pos=i+1);
 const w=p=>st.scale[st.fmt[n-1]][p-1]||0;
 let left=0;for(let a=n;a<=st.races.length;a++)for(let b=a===n?k+1:1;b<=st.races[a-1];b++)left+=st.scale[st.fmt[a-1]][0];
 if(k!==2)[...ds].map(d=>[d,d.pts+(d.start?w(d.start):0)]).sort((a,b)=>b[1]-a[1]).forEach(([d],i)=>d.then=i+1);
-return{ds,w,left,first:!ds.some(d=>d.pts)}}
+return{ds,w,left,grid:k!==2&&!noGrid,first:!ds.some(d=>d.pts)}}
 /* every point worth making about one driver, best first: [weight, headline, detail] */
 function points(d,{ds,w,left,first}){const out=[],L=ds[0],n=d.start,at=i=>ds[i-1];
 if(first){if(n)out.push([n<=3?60-n:20-n,`Starts ${ord(n)}`,n===1?`A win is worth ${w(1)} points, ${w(1)-w(2)} more than second.`:`Everyone starts the season on zero. Finishing there would score ${w(n)} points.`]);return out}
@@ -237,13 +252,14 @@ const all=b.ds.filter(d=>d.here).map(d=>[d,points(d,b)[0],0]).filter(x=>x[1]).so
 /* skip a driver already named, so the two points tell two stories */
 for(const pass of [1,0])for(const x of all)if(pick.length<2&&!pick.some(p=>p[0]===x[0]||pass&&(p[1][2]+p[1][1]).includes(x[0].name)||pass&&(x[1][2]+x[1][1]).includes(p[0].name)))pick.push(x);
 return pick}
+const keyCards=(c,b)=>twoKeys(c,b).map(([d,p,f])=>`<button class="card key${f?" fv":""}" data-c="${c}" data-num="${d.num}"><span class="top">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${b.first?"Season opener":`${ord(d.pos)} in the championship, ${d.pts} points`}</span></span></span><p><b>${p[1]}</b></p><p>${p[2]}</p></button>`).join("");
 let replay={};
 function keys(c){const x=RES[c];if(!x||!x.stake){$("keys").innerHTML="";return}
 const opts=x.rounds.flatMap(([n,v,,ss])=>ss.filter(([s])=>s.startsWith("Race")).map(([s])=>[n,+s.slice(5),v]));
 const cur=replay[c]||(()=>{const o=opts.filter(([n,k])=>{const b=before(c,n,k);return b.ds.some(d=>points(d,b).some(p=>p[0]===100))})[0]||opts[0];return o[0]+"-"+o[1]})();
 const [n,k]=cur.split("-").map(Number),b=before(c,n,k),v=x.rounds[n-1][1];
 $("keys").innerHTML=`<label for="pickRace">Replay a 2026 race</label><select id="pickRace">${opts.map(([a,r,t])=>`<option value="${a}-${r}"${a+"-"+r===cur?" selected":""}>${t}, Race ${r}</option>`).join("")}</select>
-<h2>${v}, Race ${k}</h2><p class="m">As it stood before the start</p>${twoKeys(c,b).map(([d,p,f])=>`<button class="card key${f?" fv":""}" data-num="${d.num}"><span class="top">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${b.first?"Season opener":`${ord(d.pos)} in the championship, ${d.pts} points`}</span></span></span><p><b>${p[1]}</b></p><p>${p[2]}</p></button>`).join("")}
+<h2>${v}, Race ${k}</h2><p class="m">As it stood before the start</p>${keyCards(c,b)}
 <button class="card go" data-round="${n}">See what happened ›</button><p class="m">Star a driver and they come first here. ${k===2?"Race 2 start positions aren't loaded, so these use championship points only.":"Start positions are among Pro cars, worked out from the rules, before any grid penalties."} Points use the 2026 scale, and later points deductions are left out.</p>`;
 $("pickRace").onchange=e=>{replay[c]=e.target.value;keys(c)}}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -282,13 +298,13 @@ $("sum").textContent=`Compared with ${them}, assuming that driver finishes as hi
 $("out").innerHTML=`<table><tr><th>${me} finishes</th><th>Position after Race 1</th></tr>`+P.map((p,k)=>{const g=d.pts+p-(r.pts+P[k?0:1]);return `<tr><td>${ord(k+1)}</td><td>${g>0?`Ahead of ${them} by ${g}`:g<0?`Behind ${them} by ${-g}`:"Level with "+them}</td></tr>`}).join("")+"</table>"}
 const card=(c,cls="")=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: ${tag(l)}${l.name}, ${l.team}`;return `<button class="card ${cls}" data-c="${c}">${car(c)}<span><span class="name">${c}</span><span class="m">${sub}</span></span></button>`};
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
-function page(p){["favs","all","settings","cat","profile","round","search","day","news"].forEach(x=>$(x).hidden=x!==p);
+function page(p){["favs","all","settings","cat","profile","round","event","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
 const s=p==="cat"||p==="profile"||p==="round";
 document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
 document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
 $("title").textContent=s?(isIP(cat)?"Improved Production":cat):"Paddock Pass";
-$("back").hidden=!(s||p==="search");
+$("back").hidden=!(s||p==="search"||p==="event");
 $("starSeries").hidden=p!=="cat";if(p==="cat")seriesStar();
 if(p==="settings")document.querySelectorAll("#picks input").forEach(x=>x.checked=mine.includes(x.value));
 if(p==="favs")favourites();
@@ -296,7 +312,7 @@ if(p==="all")folder();
 if(p==="day")raceDay();
 if(p==="news")news()}
 function seriesStar(){const b=$("starSeries");b.innerHTML=STAR;b.setAttribute("aria-label","Favourite "+cat);b.setAttribute("aria-pressed",mine.includes(cat))}
-function favourites(){const out=[];Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(!fav.includes(c+"|"+d.name))return;const n=SCH[c]&&SCH[c][1][0];
+function favourites(){const out=[];Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(!fav.includes(c+"|"+d.name))return;const n=nextRound(c);
 out.push(driverCard(c,i,`<div class="m">${c} · ${ord(i+1)}, ${d.pts} points</div><div class="m">${n?`Series' next round: <b style="display:inline">${n[1]}</b>, ${n[0]} 2027`:"2027 dates not added yet"}</div>`,"fv"))}));
 const ser=Object.keys(C).filter(c=>mine.includes(c)).map(c=>card(c,"fv"));
 $("favlist").innerHTML="<h2>Series</h2>"+(ser.join("")||'<p class="m">No favourite series yet. Open a series and tap the star at the top.</p>')+"<h2>Drivers</h2>"+(out.length?out.join("")+'<p class="m">Dates are for the series. 2027 entry lists are not loaded, so a driver may not be on the grid.</p>':'<p class="m">No favourite drivers yet. Open a ladder and tap the star beside a name.</p>')}
@@ -361,7 +377,7 @@ function favBtn(d){const f=fav.includes(key(d));return `<button class="favbtn" d
 function profile(i){
 const d=D[i],full=RES[cat]?seasonGrid(d):"",lead=D[0].pts,done=!!R[cat];
 const row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
-let res="";const n=SCH[cat]&&SCH[cat][1][0];
+let res="";const n=nextRound(cat);
 const next=n?row("Series' next round",n[1]+", "+n[0]+" 2027"):row("2027 dates","Not added yet");
 if(d.races){const nos=[1,2,3,5,6,7,8,9,10,11,12];res=d.races.map((v,k)=>v===null?"":row("Race "+nos[k],v+" pts")).join("")}
 else if(cat==="Super2"){const r=REAL.find(x=>x[2]===d.name);if(r)res=row("Adelaide, Race 2",r[0]==="NC"?"Not classified":ord(+r[0]))}
@@ -379,6 +395,9 @@ $("note").textContent="Real Race 2 classification, subject to further technical 
 const SCH={"Supercars":["Motorsport Australia",[["26–28 Feb", "Sydney Motorsport Park"], ["12–14 Mar", "Symmons Plains"], ["1–4 Apr", "Melbourne"], ["7–9 May", "Christchurch, NZ"], ["14–16 May", "Taupō, NZ"], ["18–20 Jun", "Darwin"], ["9–11 Jul", "Townsville"], ["6–8 Aug", "Perth (Wanneroo)"], ["27–29 Aug", "Sandown 500"], ["17–19 Sep", "The Bend 500"], ["7–10 Oct", "Bathurst 1000"], ["22–24 Oct", "Gold Coast 500"], ["5–7 Nov", "Phillip Island 500"], ["25–28 Nov", "Adelaide Grand Final"]]],"Super2":["Speedcafe",[["26–28 Feb","Sydney Motorsport Park"],["23–25 Apr","Mallala"],["18–20 Jun","Darwin"],["6–8 Aug","Perth (Wanneroo)"],["27–29 Aug","Sandown 500"],["7–10 Oct","Bathurst 1000"],["25–28 Nov","Adelaide Grand Final"]]],
 "Carrera Cup":["Speedcafe",[["1–4 Apr","Albert Park"],["18–20 Jun","Darwin"],["9–11 Jul","Townsville"],["17–19 Sep","The Bend"],["7–10 Oct","Bathurst"],["22–24 Oct","Gold Coast"],["25–28 Nov","Adelaide"]]],
 "GR Cup":["V8 Sleuth, not confirmed",[["26–28 Feb","Sydney Motorsport Park"],["Early Aug","Perth (Wanneroo)"],["Late Aug","Sandown"],["Date to come","Bathurst"],["22–24 Oct","Gold Coast"]]]};
+/* first 2027 round that has not finished; a vague date such as "Early Aug" counts until that month ends */
+function nextRound(c){return SCH[c]&&SCH[c][1].find(([d])=>{const m=d.match(/(\d+)?\s*([A-Z][a-z]{2})$/),mo=m?"JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2])/3:-1;
+return mo<0||new Date(2027,m[1]?mo:mo+1,m[1]?+m[1]+1:1)>new Date()})}
 function upcoming(c){const x=SCH[c];$("sched2").innerHTML=x?`<h2>2027 race weekends</h2><table>${x[1].map(([d,v])=>`<tr><td>${v}</td><td class="n">${d}</td></tr>`).join("")}</table><p class="m">Source: ${x[0]}.</p>`:"<p>2027 dates for this category are not added yet.</p>"}
 function search(){const q=$("q").value.trim().toLowerCase();if(!q){$("hits").innerHTML='<p class="m">Type a series, a driver\'s name or a car number.</p>';return}
 const hits=[];Object.keys(C).forEach(c=>{if(c.toLowerCase().includes(q))hits.push(card(c))});
@@ -392,10 +411,43 @@ let newsNote="Headlines added by hand on 26 Dec 2026. They do not update by them
 const when=x=>new Date(+x.slice(0,4),x.slice(4,6)-1,+x.slice(6));
 const span=(a,b)=>{const f=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}),e=when(b);e.setDate(e.getDate()-1);return f(when(a))+" – "+f(e)+" "+a.slice(0,4)};
 const calLink=([a,b,v,x])=>`<a class="cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">+ Add to Google Calendar</a>`;
+/* race day: events with session times come from a separate file, like the results. Times show in the phone's own time zone. */
+const EVENTS=window.EVENTS||[],DEMO=window.DEMO||[];let demo=DEMO.length?0:-1,evAll=false;
+const clock=()=>demo>=0?new Date(DEMO[demo][1]):new Date();
+const events=()=>demo>=0&&DEMO[demo][2]?[...EVENTS,DEMO[demo][2]]:EVENTS;
+const at=(e,d,t)=>new Date(e.days[d]+"T"+t+":00"+e.offset),hm=d=>d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"});
+/* races run one lap past the clock, so allow three minutes */
+const sess=e=>e.sessions.map(([d,a,b,c,n,r])=>({day:d,from:at(e,d,a),to:new Date(+at(e,d,b)+(n.startsWith("Race ")?18e4:0)),c,n,r}));
+const isOn=(e,now)=>now>=at(e,0,"00:00")&&now<=at(e,e.days.length-1,"23:59");
+const follows=c=>mine.includes(c)||!mine.length&&!!C[c]||fav.some(f=>f.startsWith(c+"|"));
+const wait=(t,now)=>{const m=Math.ceil((t-now)/6e4);if(m<60)return`in ${m} minute${m===1?"":"s"}`;if(m<720)return`in ${Math.floor(m/60)} hr${m%60?` ${m%60} min`:""}`;return`${t.toDateString()===now.toDateString()?"today":t.toLocaleDateString("en-AU",{weekday:"long"})} at ${hm(t)}`};
+const tint=c=>C[c]?col(c):"#566072";
+/* what matters now at one event: what is on, what is next, and the next race we can explain */
+function moment(e,now){let all=sess(e),l=all.filter(s=>follows(s.c));if(!l.length)l=all;
+const on=l.filter(s=>s.from<=now&&s.to>now),next=l.find(s=>s.from>now),race=l.find(s=>s.r&&s.to>now&&(s.from<=now||s.from.toDateString()===now.toDateString()));
+return{all,l,on,next,race}}
+const line=(s,now,label)=>`<div class="now" style="--c:${tint(s.c)}"><span class="m">${label}</span><span class="name">${s.c}</span><b>${s.n}</b><span>${s.from<=now?`Started ${hm(s.from)}`:`Starts ${wait(s.from,now)}${/ at /.test(wait(s.from,now))?"":", "+hm(s.from)}`}</span></div>`;
+function watch(e,m,now){const s=m.race;if(!s||!RES[s.c]||!RES[s.c].stake)return"";const [n,k]=s.r,q=m.all.find(x=>x.c===s.c&&x.n==="Qualifying"),b=before(s.c,n,k,!q||q.to>now);
+return `<h2>Who to watch in ${s.c} ${s.n}</h2><p class="m">${s.from<=now?`Started ${hm(s.from)}`:`Starts ${wait(s.from,now)}`}</p>${keyCards(s.c,b)}`}
+const timeline=(l,now)=>{let day=-1;return`<ol class="tl">${l.map(s=>{const h=s.day!==day?`<li class="d">${s.from.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"short"})}</li>`:"";day=s.day;const st=s.to<=now?"done":s.from<=now?"on":"";
+return`${h}<li class="${st}" style="--c:${tint(s.c)}"><span class="t">${hm(s.from)}</span><i></i><span><b>${s.c}</b> ${s.n}${st==="on"?' <strong class="live">On now</strong>':""}</span></li>`}).join("")}</ol>`};
+const dayOf=(e,now)=>e.days.filter((_,i)=>at(e,i,"00:00")<=now).length;
+function eventHead(e,m,now){return`<div class="evh"><h2>${e.name}</h2><p>Day ${dayOf(e,now)} of ${e.days.length}${e.place===e.name.split(" ")[0]?"":" · "+e.place}</p></div>${m.on.map(s=>line(s,now,"On now")).join("")}${m.next?line(m.next,now,"Up next"):m.on.length?"":'<div class="now"><b>Racing has finished for this event.</b></div>'}`}
+function eventPage(id){const e=events().find(e=>e.id===id);if(!e){page("day");return}const now=clock(),m=moment(e,now);
+$("event").innerHTML=`<div class="hero ev">${eventHead(e,m,now)}</div>${watch(e,m,now)}<h2>Full schedule</h2><nav><button data-all="" aria-pressed="${!evAll}">${mine.length?"My series":"Series in the app"}</button><button data-all="1" aria-pressed="${evAll}">Everything</button></nav>${timeline(evAll?m.all:m.l,now)}<p class="m">Times are in your phone's time zone. ${e.src}</p>`;page("event")}
+/* one event on: show it in full. Several: one card each, and tap for the detail. */
+function raceNow(){const now=clock(),es=events().filter(e=>isOn(e,now));if(!es.length)return"";
+/* events with a followed series first, then whichever has the next session soonest */
+const ms=es.map(e=>[e,moment(e,now)]).sort(([a,x],[b,y])=>(y.l.some(s=>mine.includes(s.c))-x.l.some(s=>mine.includes(s.c)))||(x.on[0]||x.next||{from:9e15}).from-(y.on[0]||y.next||{from:9e15}).from);
+if(ms.length>1)return`<h2>On this weekend</h2>${ms.map(([e,m])=>`<button class="hero ev" data-ev="${e.id}">${eventHead(e,m,now)}<span class="more">${m.race&&RES[m.race.c]?"Who to watch and full schedule":"Full schedule"} ›</span></button>`).join("")}`;
+const [e,m]=ms[0],today=m.l.filter(s=>s.from.toDateString()===now.toDateString());
+return`<div class="hero ev">${eventHead(e,m,now)}</div>${watch(e,m,now)}${today.length?`<h2>Today</h2>${timeline(today,now).replace(/<li class="d">.*?<\/li>/,"")}`:""}<button class="card go" data-ev="${e.id}">Full schedule ›</button>`}
+const demoPick=()=>DEMO.length?`<div class="demo"><label for="demo">Preview race day, using Adelaide 2026</label><select id="demo">${DEMO.map(([t],i)=>`<option value="${i}"${i===demo?" selected":""}>${t}</option>`).join("")}<option value="-1"${demo<0?" selected":""}>Today, no racing on</option></select></div>`:"";
+setInterval(()=>{if(demo<0&&EVENTS.length&&document.activeElement.id!=="demo"){const h=here();if(h==="home")raceDay();else if(h.startsWith("event-"))eventPage(h.slice(6))}},3e4);
 function raceDay(){const now=new Date(),picked=Object.keys(C).filter(c=>mine.includes(c)),any=!picked.length;
 const seen=r=>any?r[3]:r[3].filter(c=>mine.includes(c));
 const left=ROUNDS.filter(r=>when(r[1])>now&&seen(r).length),n=left[0];
-let h="";
+const live=raceNow();let h=demoPick()+live+(live?"<h2>After this</h2>":"");
 if(n){const days=Math.ceil((when(n[0])-now)/864e5),mates=[];
 n[3].forEach(c=>C[c].forEach((d,i)=>{if(fav.includes(c+"|"+d.name))mates.push([c,i,d])}));
 h+=`<div class="hero"><div><div class="count"><div><p>${any?"Next race weekend":"Your next race weekend"}</p><h2>${n[2]}</h2><p>${span(n[0],n[1])}</p></div><div class="big">${days>0?`<span class="num">${days}</span>day${days>1?"s":""} to go`:'<span class="num" style="font-size:44px">On now</span>'}</div></div>${chips(seen(n))}</div>
@@ -421,7 +473,10 @@ $("profile").onclick=e=>{const r=e.target.closest("[data-r]");if(r){go(toRound(c
 const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
 $("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){go(toDriver(cat,+p.dataset.p));return}
 const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}};
-$("day").onclick=e=>{const t=e.target;if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))go(mine.length===1?toSeries(mine[0]):"categories");else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
+const byNum=b=>go(toDriver(b.dataset.c,C[b.dataset.c].findIndex(d=>d.num===b.dataset.num)));
+$("event").onclick=e=>{const a=e.target.closest("[data-all]"),n=e.target.closest("[data-num]");if(a){evAll=!!a.dataset.all;const y=scrollY;eventPage(here().slice(6));scrollTo(0,y)}else if(n)byNum(n)};
+$("day").onchange=e=>{if(e.target.id==="demo"){demo=+e.target.value;raceDay()}};
+$("day").onclick=e=>{const t=e.target,n=t.closest("[data-num]"),v=t.closest("[data-ev]");if(n)byNum(n);else if(v)go("event-"+v.dataset.ev);else if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))go(mine.length===1?toSeries(mine[0]):"categories");else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
 
 /* Every page has its own #name, so the phone's back button and shared links work.
    trail mirrors the browser history, so the header arrow can step back or, on a shared link, go up a level. */
@@ -434,6 +489,7 @@ function route(){const h=here(),d=h.match(/^(?:driver|round)-(.+?)--(.+)$/),c=Ob
 if(d&&c&&h.startsWith("round-")){open_(c);if(RES[c]&&RES[c].rounds[d[2]-1])round(+d[2])}
 else if(d&&c){open_(c);const i=D.findIndex(x=>slug(x.name)===d[2]);if(i>=0)profile(i)}
 else if(c){open_(c);if(!forward&&tabOf[c])show(tabOf[c]);else delete tabOf[c]}
+else if(h.startsWith("event-"))eventPage(h.slice(6));
 else{page(PAGES[h]||"day");if(h==="find"){search();if(forward)$("q").focus()}}}
 addEventListener("scroll",()=>{spot[trail[trail.length-1]]=scrollY},{passive:true});
 addEventListener("hashchange",()=>{const h=here(),was=forward;
