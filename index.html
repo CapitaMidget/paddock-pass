@@ -96,7 +96,7 @@ a.cal{color:var(--accent);display:inline-block;padding:12px 0 11px}
 #keys h2{font-size:28px;margin:12px 0 2px}
 .card.go{justify-content:center;font-weight:700;color:var(--accent)}
 /* race day */
-.demo{margin-bottom:12px}.demo label{margin-top:0;font-size:13px;color:var(--mute)}
+.demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:14px;color:var(--mute)}.demo button{flex:none;border:0;background:none;color:var(--accent);font-weight:700}
 .hero.ev{display:block;width:100%;padding:0;text-align:left;border:0;font:inherit;margin-bottom:12px}
 .hero.ev>.evh{padding:14px 16px 12px}.hero.ev h2{font-size:28px;margin:0 0 2px}
 .hero.ev>.now{background:var(--c,#2c4a7c);padding:12px 16px;display:grid;gap:1px}
@@ -159,7 +159,7 @@ nav:not(.band nav){background:var(--card);border-radius:12px;padding:4px;gap:4px
 nav:not(.band nav) button{border:0;border-radius:9px;background:none;font-weight:600}
 nav:not(.band nav) button[aria-pressed=true]{background:var(--s)}
 /* cards sit on the ground without outlines */
-.card,.tl,.demo select,#keys select{border-color:transparent;box-shadow:0 1px 2px #14203014,0 3px 10px #1420300d}
+.card,.tl,#demo,#keys select{border-color:transparent;box-shadow:0 1px 2px #14203014,0 3px 10px #1420300d}
 .card{border-radius:14px;padding:14px;margin:10px 0}
 .fv{background:var(--gold);border:0;padding:15px}.f{background:var(--gold)}
 table,.stats{background:var(--card)}main table{border-radius:14px;overflow:hidden;box-shadow:0 1px 2px #14203014}
@@ -242,7 +242,7 @@ main a:not([class]){color:var(--accent)}
 <section id="event" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
-<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup and V8 SuperUtes come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
+<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup and V8 SuperUtes come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
 <section id="round" hidden></section>
 <div id="cat" hidden>
@@ -507,7 +507,7 @@ const when=x=>new Date(+x.slice(0,4),x.slice(4,6)-1,+x.slice(6));
 const span=(a,b)=>{const f=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}),e=when(b);e.setDate(e.getDate()-1);return f(when(a))+" – "+f(e)+" "+a.slice(0,4)};
 const calLink=([a,b,v,x])=>`<a class="cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">+ Add to Google Calendar</a>`;
 /* race day: events with session times come from a separate file, like the results. Times show in the phone's own time zone. */
-const EVENTS=window.EVENTS||[],DEMO=window.DEMO||[];let demo=DEMO.length?0:-1,evAll=false;
+const EVENTS=window.EVENTS||[],DEMO=window.DEMO||[];let demo=-1,evAll=false;
 const clock=()=>demo>=0?new Date(DEMO[demo][1]):new Date();
 const events=()=>demo>=0&&DEMO[demo][2]?[...EVENTS,DEMO[demo][2]]:EVENTS;
 const at=(e,d,t)=>new Date(e.days[d]+"T"+t+":00"+e.offset),hm=d=>d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"});
@@ -538,8 +538,10 @@ const ms=es.map(e=>[e,moment(e,now)]).sort(([a,x],[b,y])=>(y.l.some(s=>mine.incl
 if(ms.length>1)return`<h2>On this weekend</h2>${ms.map(([e,m])=>`<button class="hero ev" data-ev="${e.id}">${eventHead(e,m,now)}<span class="more">${m.race&&RES[m.race.c]?"Who to watch and full schedule":"Full schedule"} ›</span></button>`).join("")}`;
 const [e,m]=ms[0],today=m.l.filter(s=>s.from.toDateString()===now.toDateString());
 return`<div class="hero ev">${eventHead(e,m,now)}</div>${watch(e,m,now)}${today.length?`<h2>Today</h2>${timeline(today,now).replace(/<li class="d">.*?<\/li>/,"")}`:""}<button class="card go" data-ev="${e.id}">Full schedule ›</button>`}
-const demoPick=()=>DEMO.length?`<div class="demo"><label for="demo">Preview race day, using Adelaide 2026</label><select id="demo">${DEMO.map(([t],i)=>`<option value="${i}"${i===demo?" selected":""}>${t}</option>`).join("")}<option value="-1"${demo<0?" selected":""}>Today, no racing on</option></select></div>`:"";
-setInterval(()=>{if(demo<0&&EVENTS.length&&document.activeElement.id!=="demo"){const h=here();if(h==="home")raceDay();else if(h.startsWith("event-"))eventPage(h.slice(6))}},3e4);
+/* race-day example, chosen in Settings; Home only carries a line saying it is on, with a way out */
+const demoPick=()=>demo<0?"":`<div class="demo"><span>Example: Adelaide 2026, ${DEMO[demo][0]}</span><button data-demo-off>Turn off</button></div>`;
+if(DEMO.length){$("example").hidden=false;$("demo").innerHTML=`<option value="-1">Off</option>`+DEMO.map(([t],i)=>`<option value="${i}">${t}</option>`).join("");$("demo").onchange=e=>{demo=+e.target.value;if(demo>=0)go("home")}}
+setInterval(()=>{if(demo<0&&EVENTS.length){const h=here();if(h==="home")raceDay();else if(h.startsWith("event-"))eventPage(h.slice(6))}},3e4);
 function raceDay(){const now=new Date(),picked=Object.keys(C).filter(c=>mine.includes(c)),any=!picked.length;
 const seen=r=>any?r[3]:r[3].filter(c=>mine.includes(c));
 const left=ROUNDS.filter(r=>when(r[1])>now&&seen(r).length),n=left[0];
@@ -570,8 +572,7 @@ $("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){go(toDriver(c
 const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}};
 const byNum=b=>go(toDriver(b.dataset.c,C[b.dataset.c].findIndex(d=>d.id===b.dataset.num)));
 $("event").onclick=e=>{const a=e.target.closest("[data-all]"),n=e.target.closest("[data-num]");if(a){evAll=!!a.dataset.all;const y=scrollY;eventPage(here().slice(6));scrollTo(0,y)}else if(n)byNum(n)};
-$("day").onchange=e=>{if(e.target.id==="demo"){demo=+e.target.value;raceDay()}};
-$("day").onclick=e=>{const t=e.target,n=t.closest("[data-num]"),v=t.closest("[data-ev]");if(n)byNum(n);else if(v)go("event-"+v.dataset.ev);else if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))go(mine.length===1?toSeries(mine[0]):"categories");else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
+$("day").onclick=e=>{const t=e.target,n=t.closest("[data-num]"),v=t.closest("[data-ev]");if(t.closest("[data-demo-off]")){demo=-1;$("demo").value="-1";raceDay()}else if(n)byNum(n);else if(v)go("event-"+v.dataset.ev);else if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))go(mine.length===1?toSeries(mine[0]):"categories");else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
 
 /* Every page has its own #name, so the phone's back button and shared links work.
    trail mirrors the browser history, so the header arrow can step back or, on a shared link, go up a level. */
