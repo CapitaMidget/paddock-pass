@@ -38,6 +38,8 @@ details{background:var(--card);border:1px solid var(--line);border-radius:6px;pa
 summary{padding:14px 0;font-weight:700;cursor:pointer}
 .star{border:0;background:none;color:var(--accent);font-size:18px;padding:0 4px}
 label{display:block;margin:8px 0 4px}select{width:100%}
+.favbtn{width:100%;margin:4px 0 12px;padding:12px;font-weight:700}
+.favbtn[aria-pressed=true]{background:var(--hi);color:#141a24;border-color:#b07d00}
 </style>
 <main>
 <h1>Paddock Pass</h1>
@@ -171,6 +173,7 @@ let h=`<p><b>${above?`Fighting ${who(r)} for ${pos}`:`Defending ${pos} from ${wh
 if(up)h+=`<p>To move up to ${ord(i)}: ${g(up)<300?`outscore ${who(up)} by ${g(up)+1} points or more.`:"no longer possible."}</p>`;
 if(dn)h+=`<p>To stay ahead of ${who(dn)}: don't lose ${g(dn)} points or more to them.</p>`;
 return h}
+function favBtn(d){const f=fav.includes(key(d));return `<button class="favbtn" data-fav="${key(d)}" aria-pressed="${f}">${f?"★ In favourites":"☆ Add to favourites"}</button>`}
 function profile(i){
 const d=D[i],lead=D[0].pts,done=!!R[cat];
 const row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
@@ -178,7 +181,7 @@ let res="";const n=SCH[cat]&&SCH[cat][1][0];
 const next=n?row("Series' next round",n[1]+", "+n[0]+" 2027"):row("2027 dates","Not added yet");
 if(d.races){const nos=[1,2,3,5,6,7,8,9,10,11,12];res=d.races.map((v,k)=>v===null?"":row("Race "+nos[k],v+" pts")).join("")}
 else if(cat==="Super2"){const r=REAL.find(x=>x[2]===d.name);if(r)res=row("Adelaide, Race 2",r[0]==="NC"?"Not classified":ord(+r[0]))}
-$("profile").innerHTML=`<button data-back>‹ Back to ladder</button><h2>${tag(d)}${d.name}</h2><p class="m">${d.team} · ${cat}</p><nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><h2>Championship</h2><table>${row(done&&R[cat].final?"Final position":"Position",ord(i+1))}${row("Points",d.pts)}${row("Gap to leader",i?lead-d.pts:"Leader")}${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}</table><h2>Next race</h2><table>${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}</div>`;
+$("profile").innerHTML=`<button data-back>‹ Back to ladder</button><h2>${tag(d)}${d.name}</h2><p class="m">${d.team} · ${cat}</p>${favBtn(d)}<nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><h2>Championship</h2><table>${row(done&&R[cat].final?"Final position":"Position",ord(i+1))}${row("Points",d.pts)}${row("Gap to leader",i?lead-d.pts:"Leader")}${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}</table><h2>Next race</h2><table>${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}</div>`;
 show("profile")}
 function real(){
 ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);
@@ -221,7 +224,7 @@ $("allcards").onclick=e=>{const b=e.target.closest("[data-c]");if(b)open_(b.data
 $("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${c}</label>`).join("");
 $("picks").onchange=()=>{mine=[...document.querySelectorAll("#picks input:checked")].map(x=>x.value);save("cats",mine)};
 $("who").onchange=stake;
-$("profile").onclick=e=>{if(e.target.closest("[data-back]"))show("ladder");const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
+$("profile").onclick=e=>{if(e.target.closest("[data-back]"))show("ladder");const s=e.target.closest("[data-fav]");if(s){const n=s.dataset.fav;fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);const f=fav.includes(n);s.setAttribute("aria-pressed",f);s.textContent=f?"★ In favourites":"☆ Add to favourites";ladder()}const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
 $("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){profile(+p.dataset.p);return}const n=e.target.dataset.n;if(!n)return;fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);ladder()};
 $("goDay").onclick=()=>page("day");$("goNews").onclick=()=>page("news");$("day").onclick=e=>{if(e.target.closest("[data-pick]")){page("settings");$("myseries").open=true;return}const b=e.target.closest("[data-c]");if(b)open_(b.dataset.c)};$("goFav").onclick=()=>page("favs");$("favlist").onclick=e=>$("search").onclick(e);$("goSet").onclick=()=>page("settings");
 page("day");
