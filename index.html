@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paddock Pass</title>
-<meta name="claude:search" content="A prototype motorsport tracker for Australian fans, covering Supercars and its support series plus Improved Production. See a countdown to the next race weekend, read 2026 ladders, open driver pages, star favourite drivers and check 2027 race dates and news.">
+<meta name="claude:search" content="A prototype motorsport tracker for Australian fans, covering Supercars and its support series plus Improved Production. See a countdown to the next race weekend, read 2026 ladders, open driver pages, star favourite series and drivers and check 2027 race dates and news.">
 <meta name="theme-color" content="#2c4a7c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap">
@@ -28,6 +28,7 @@ button{cursor:pointer}button:disabled{opacity:.5}
 #top h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:700;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top button{width:46px;height:46px;padding:11px;border:0;background:none;color:#fff}
 #top :focus-visible,.band :focus-visible,.hero :focus-visible{outline-color:#fff;outline-offset:-3px}
+#starSeries[aria-pressed=true]{color:var(--hi)}
 .band{background:var(--s);color:#fff;margin:-12px -16px 0;padding:0 16px}
 .band p{margin:0;padding-bottom:8px;font-size:14px}
 nav{display:flex;gap:6px;margin:14px 0}
@@ -115,15 +116,16 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 <header id="top"><div>
 <button id="back" aria-label="Back" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
 <h1 id="title">Paddock Pass</h1>
+<button id="starSeries" aria-pressed="false" hidden></button>
 <button id="goFind" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </div></header>
 <main>
 <section id="search" hidden><input id="q" type="search" placeholder="Search a series, driver or car number" autocomplete="off" aria-label="Search a series, driver or car number"><div id="hits"></div></section>
-<section id="favs" hidden><h2>Favourite drivers</h2><div id="favlist"></div></section>
+<section id="favs" hidden><h2>Favourites</h2><div id="favlist"></div></section>
 <section id="day" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
-<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>My series</summary><p class="m">Your picks shape the Home page and show first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
+<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
 <div id="cat" hidden>
 <div class="band"><p id="cinfo"></p><div id="sub"></div>
@@ -205,7 +207,7 @@ const i=+$("who").value,d=D[i],r=D[i?0:1],me=`#${d.num} ${d.name}`,them=`#${r.nu
 if(!alive(d)){$("sum").textContent=me+" can no longer win the title.";$("out").innerHTML="";return}
 $("sum").textContent=`Compared with ${them}, assuming that driver finishes as high as possible.`;
 $("out").innerHTML=`<table><tr><th>${me} finishes</th><th>Position after Race 1</th></tr>`+P.map((p,k)=>{const g=d.pts+p-(r.pts+P[k?0:1]);return `<tr><td>${ord(k+1)}</td><td>${g>0?`Ahead of ${them} by ${g}`:g<0?`Behind ${them} by ${-g}`:"Level with "+them}</td></tr>`}).join("")+"</table>"}
-const card=c=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: ${tag(l)}${l.name}, ${l.team}`;return `<button class="card" data-c="${c}">${car(c)}<span><span class="name">${c}</span><span class="m">${sub}</span></span></button>`};
+const card=(c,cls="")=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: ${tag(l)}${l.name}, ${l.team}`;return `<button class="card ${cls}" data-c="${c}">${car(c)}<span><span class="name">${c}</span><span class="m">${sub}</span></span></button>`};
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
 function page(p){["favs","all","settings","cat","profile","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
@@ -214,16 +216,20 @@ document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
 document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
 $("title").textContent=s?(isIP(cat)?"Improved Production":cat):"Paddock Pass";
 $("back").hidden=!(s||p==="search");
+$("starSeries").hidden=p!=="cat";if(p==="cat")seriesStar();
+if(p==="settings")document.querySelectorAll("#picks input").forEach(x=>x.checked=mine.includes(x.value));
 if(p==="favs")favourites();
 if(p==="all")folder();
 if(p==="day")raceDay();
 if(p==="news")news()}
+function seriesStar(){const b=$("starSeries");b.innerHTML=STAR;b.setAttribute("aria-label","Favourite "+cat);b.setAttribute("aria-pressed",mine.includes(cat))}
 function favourites(){const out=[];Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(!fav.includes(c+"|"+d.name))return;const n=SCH[c]&&SCH[c][1][0];
 out.push(driverCard(c,i,`<div class="m">${c} · ${ord(i+1)}, ${d.pts} points</div><div class="m">${n?`Series' next round: <b style="display:inline">${n[1]}</b>, ${n[0]} 2027`:"2027 dates not added yet"}</div>`,"fv"))}));
-$("favlist").innerHTML=out.length?out.join("")+'<p class="m">Dates are for the series. 2027 entry lists are not loaded, so a driver may not be on the grid.</p>':"<p>No favourite drivers yet. Open a ladder and tap the star beside a name.</p>"}
+const ser=Object.keys(C).filter(c=>mine.includes(c)).map(c=>card(c,"fv"));
+$("favlist").innerHTML="<h2>Series</h2>"+(ser.join("")||'<p class="m">No favourite series yet. Open a series and tap the star at the top.</p>')+"<h2>Drivers</h2>"+(out.length?out.join("")+'<p class="m">Dates are for the series. 2027 entry lists are not loaded, so a driver may not be on the grid.</p>':'<p class="m">No favourite drivers yet. Open a ladder and tap the star beside a name.</p>')}
 const isIP=c=>c.startsWith("Improved Production"),VIC="Improved Production (Vic)",OVER="Improved Production NSW Over 2L",UNDER="Improved Production NSW Under 2L";
 function folder(){const all=Object.keys(C);
-const ipCard=`<button class="card" data-c="${VIC}">${car(VIC)}<span><span class="name">Improved Production</span><span class="m">Vic and NSW championships</span></span></button>`,rest=all.filter(c=>!isIP(c)).sort((a,b)=>mine.includes(b)-mine.includes(a)).map(card).join("");$("allcards").innerHTML=mine.some(isIP)?ipCard+rest:rest+ipCard}
+const ipCard=`<button class="card" data-c="${VIC}">${car(VIC)}<span><span class="name">Improved Production</span><span class="m">Vic and NSW championships</span></span></button>`,rest=all.filter(c=>!isIP(c)).sort((a,b)=>mine.includes(b)-mine.includes(a)).map(c=>card(c)).join("");$("allcards").innerHTML=mine.some(isIP)?ipCard+rest:rest+ipCard}
 function subTabs(c){const b=(t,o,on)=>`<button data-o="${o}" aria-pressed="${on}">${t}</button>`;
 $("sub").innerHTML=isIP(c)?`<nav>${b("Vic",VIC,c===VIC)}${b("NSW",OVER,c!==VIC)}</nav>`+(c===VIC?"":`<nav>${b("Over 2L",OVER,c===OVER)}${b("Under 2L",UNDER,c===UNDER)}</nav>`):""}
 const S=[["Fri 11:00","Practice",[1,0,3,2,5,4,7,6]],["Fri 15:20","Qualifying",[0,2,1,3,4,6,5,7]],["Sat 12:10","Race 1",null],["Sun 11:30","Race 2, title decider",null]];
@@ -304,7 +310,7 @@ h+=`<div class="hero"><div><div class="count"><div><p>${any?"Next race weekend":
 <dl><div><dt>${mates.length>1?"Your drivers":"Your driver"}</dt><dd>${mates.length?mates.slice(0,3).map(([c,i,d])=>`<button data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${c} · ${ord(i+1)} in 2026${R[c].final?"":" so far"}</span></span></button>`).join("")+(mates.length>3?`<button data-favs>See all ${mates.length} favourites ›</button>`:"")+'<span class="m">2027 entry lists are not loaded yet.</span>':'<button data-star>Star a driver to see them here ›</button>'}</dd></div>
 <div><dt>First session</dt><dd>Time not added yet</dd></div></dl>${calLink(n)}</div>`}
 else h+="<p>No 2027 dates are loaded for your series yet.</p>";
-h+=any?'<button class="card" data-pick><span><span class="name">Choose your series ›</span><span class="m">Home will then show only the racing you follow.</span></span></button>':"<h2>My series</h2>"+picked.map(card).join("")+'<button class="link" data-pick>Change my series ›</button>';
+h+=any?'<button class="card" data-pick><span><span class="name">Choose your series ›</span><span class="m">Home will then show only the racing you follow.</span></span></button>':"<h2>My series</h2>"+picked.map(c=>card(c)).join("")+'<button class="link" data-pick>Edit homepage ›</button>';
 if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(seen(r))}${calLink(r)}</span></div>`).join("");
 $("day").innerHTML=h}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -316,6 +322,7 @@ nav.forEach(b=>b.hidden=!has[b.dataset.v]);nav[0].parentElement.hidden=!(has.wee
 $("allcards").onclick=$("favlist").onclick=openHit;
 $("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)go(toSeries(o.dataset.o))};
 $("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${car(c)}<span>${c}</span></label>`).join("");
+$("starSeries").onclick=()=>{mine=mine.includes(cat)?mine.filter(x=>x!==cat):[...mine,cat];save("cats",mine);seriesStar()};
 $("picks").onchange=()=>{mine=[...document.querySelectorAll("#picks input:checked")].map(x=>x.value);save("cats",mine)};
 $("who").onchange=stake;
 $("profile").onclick=e=>{const s=e.target.closest("[data-fav]");if(s){const f=setFav(s.dataset.fav);s.setAttribute("aria-pressed",f);s.innerHTML=favText(f)}
