@@ -89,6 +89,18 @@ td.n,th.n{text-align:right}
 .hero dd .m{color:#cfdaee}
 .hero .cal{display:block;margin:4px 16px 16px;padding:11px;text-align:center;border-radius:8px;background:#fff;color:#1c3157;font-weight:700;text-decoration:none}
 a.cal{color:var(--accent);display:inline-block;padding:12px 0 11px}
+/* round results */
+.tabs{display:flex;overflow-x:auto;margin:0 -16px;padding:0 12px;scrollbar-width:none}
+.tabs button{flex:none!important;padding:8px 12px 4px!important}
+.row .pos.out{font-size:17px}
+.row.res{min-height:60px;padding:7px 14px 7px 10px;gap:10px}
+.row button.res{width:100%;border:0;border-radius:0;background:none;text-align:left;display:flex;align-items:center}
+.row.res.link0{padding:0}
+.time .num{font-size:19px}
+.grid{table-layout:fixed;text-align:center}.grid th,.grid td{padding:10px 2px;text-align:center}
+.grid th:first-child,.grid td:first-child{width:34%;text-align:left;padding-left:8px}
+.grid button{border:0;background:none;padding:0;text-align:left;width:100%}
+.grid .win{font-weight:700;background:var(--s);color:#fff}
 /* driver */
 .drv{display:flex;align-items:center;gap:14px;padding:6px 0 16px}
 .drv .plate{width:92px;height:68px;font-size:50px;background:#fff;color:var(--s);border-radius:9px}
@@ -127,6 +139,7 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
 <section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
+<section id="round" hidden></section>
 <div id="cat" hidden>
 <div class="band"><p id="cinfo"></p><div id="sub"></div>
 <nav>
@@ -140,7 +153,7 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 <p id="sum"></p><div id="out"></div>
 </section>
 <section id="week" hidden>
-<table id="sched"></table>
+<div id="rounds"></div><table id="sched"></table>
 <p class="m" id="note">Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.</p>
 <p id="watch"></p>
 </section>
@@ -175,12 +188,16 @@ C["Supercars"]=[{"num":"88","name":"Broc Feeney","team":"Triple Eight","pts":538
 R["Supercars"]={src:"Final 2026 points from V8 Sleuth, full-season drivers only. The finals format puts the top four well ahead of the rest.",final:1,card:"2026 champion: #88 Broc Feeney"};
 for(const k of Object.keys(C))if(k!=="Supercars"){const v=C[k];delete C[k];C[k]=v}
 delete C["Touring Car Masters"];
+/* Optional full session results, one entry per series, supplied by a separate file. The public app has none yet. */
+const RES=window.RES||{};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cat="Super2",D=C[cat],mine=load("cats",[]);
 const P=[150,138,129,120,111,102,96,90];
 const $=id=>document.getElementById(id);
 let fav=load("fav2",[]);
+for(const c in RES)if(C[c]&&RES[c].standings){C[c]=RES[c].standings.map(([num,name,pts])=>{const o=C[c].find(d=>d.num===num);
+if(o&&o.name!==name)fav=fav.map(f=>f===c+"|"+o.name?c+"|"+name:f);return{num,name,team:o?o.team:"",pts}});if(c===cat)D=C[c];R[c].src=RES[c].src}
 const alive=d=>d.pts+300>=D[0].pts;
 const tag=d=>d.num?"#"+d.num+" ":"";
 const ord=n=>n+(["st","nd","rd"][n-1]||"th");
@@ -209,9 +226,9 @@ $("sum").textContent=`Compared with ${them}, assuming that driver finishes as hi
 $("out").innerHTML=`<table><tr><th>${me} finishes</th><th>Position after Race 1</th></tr>`+P.map((p,k)=>{const g=d.pts+p-(r.pts+P[k?0:1]);return `<tr><td>${ord(k+1)}</td><td>${g>0?`Ahead of ${them} by ${g}`:g<0?`Behind ${them} by ${-g}`:"Level with "+them}</td></tr>`}).join("")+"</table>"}
 const card=(c,cls="")=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: ${tag(l)}${l.name}, ${l.team}`;return `<button class="card ${cls}" data-c="${c}">${car(c)}<span><span class="name">${c}</span><span class="m">${sub}</span></span></button>`};
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
-function page(p){["favs","all","settings","cat","profile","search","day","news"].forEach(x=>$(x).hidden=x!==p);
+function page(p){["favs","all","settings","cat","profile","round","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
-const s=p==="cat"||p==="profile";
+const s=p==="cat"||p==="profile"||p==="round";
 document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
 document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
 $("title").textContent=s?(isIP(cat)?"Improved Production":cat):"Paddock Pass";
@@ -237,7 +254,23 @@ function sched(){$("sched").innerHTML=S.map(([t,n,o],k)=>`<tr><td>${t}</td><td>$
 $("sched").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const r=$("res"+b.dataset.s);r.hidden=!r.hidden;b.setAttribute("aria-expanded",!r.hidden);b.textContent=r.hidden?"Results":"Hide"};
 const nav=document.querySelectorAll(".band nav button");
 function show(v){nav.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));["ladder","stake","week","sched2"].forEach(x=>$(x).hidden=x!==v)}
-nav.forEach(b=>b.onclick=()=>show(b.dataset.v));
+const tabOf={};
+nav.forEach(b=>b.onclick=()=>{tabOf[cat]=b.dataset.v;show(b.dataset.v)});
+const toRound=(c,n)=>"round-"+slug(c)+"--"+n;
+function rounds(c){const x=RES[c];$("rounds").innerHTML=x?x.rounds.map(([n,v,d,ss])=>{const wins=ss.filter(([s,r])=>s.startsWith("Race")&&r.length).map(([s,r])=>`${s}: ${x.who[r[0][1]]}`);
+return `<button class="card" data-r="${n}"><span class="plate" style="--c:${col(c)}">R${n}</span><span><span class="name">${v}</span><span class="m">${d} 2026</span>${wins.map(w=>`<span class="m" style="display:block">${w}</span>`).join("")}</span></button>`}).join("")+`<p class="m">${x.src}</p>`:""}
+let sesOf={};
+function round(n){const x=RES[cat],[,v,d,ss]=x.rounds[n-1],id=cat+n,k=sesOf[id]??ss.length-1,[sn,rows]=ss[k],race=sn.startsWith("Race");
+const body=rows.map(([pos,num,team,time,best,am])=>{const i=am?-1:D.findIndex(q=>q.num===num),off=race&&x.grid[num]&&/^D/.test(x.grid[num][n+" "+sn]||"")?x.grid[num][n+" "+sn]:"",name=x.who[num],f=i>=0&&fav.includes(key(D[i]));
+const inner=`<span class="num pos${/^\d+$/.test(pos)?"":" out"}">${pos||"–"}</span><span class="plate">${num}</span><span class="who"><span class="name">${name}</span><span class="m">${team}</span>${am?'<span class="m"><strong>Pro-Am</strong></span>':""}${off&&off!==pos?`<span class="m"><strong>${off} in the final standings</strong></span>`:""}</span><span class="pts time"><span class="num">${time||"No time"}</span>${best?`<span class="m">Best ${best}</span>`:""}</span>`;
+return `<li class="row${f?" f":""}${i>=0?" res link0":" res"}">${i>=0?`<button class="res row" style="border:0" data-i="${i}">${inner}</button>`:inner}</li>`}).join("");
+$("round").innerHTML=`<div class="band"><div class="drv"><div><h2>${v}</h2><p>Round ${n} · ${d} 2026</p></div></div><nav class="tabs">${ss.map(([s],j)=>`<button data-k="${j}" aria-pressed="${j===k}">${s}</button>`).join("")}</nav></div><div class="cols" style="padding-right:14px" aria-hidden="true"><span>Driver</span><span>${race?"Race time":"Fastest lap"}</span></div><ol class="rows">${body}</ol><p class="m">As published after the session, so later penalties may not show. ${x.src}</p>`;
+page("round");const on=$("round").querySelector(".tabs [aria-pressed=true]"),t=on.parentElement;t.scrollLeft=on.offsetLeft-t.clientWidth/2+on.offsetWidth/2}
+$("rounds").onclick=e=>{const b=e.target.closest("[data-r]");if(b)go(toRound(cat,b.dataset.r))};
+$("round").onclick=e=>{const k=e.target.closest("[data-k]"),n=+here().split("--")[1];if(k){sesOf[cat+n]=+k.dataset.k;round(n);return}const b=e.target.closest("[data-i]");if(b)go(toDriver(cat,+b.dataset.i))};
+/* one row per round: practice, qualifying and race finishes */
+function seasonGrid(d){const x=RES[cat],cols=["P1","P2","Q","R1","R2","R3"],long=["Practice 1","Practice 2","Qualifying","Race 1","Race 2","Race 3"];
+return `<h2>2026 results</h2><table class="grid"><tr><th>Round</th>${cols.map((c,j)=>`<th><abbr title="${long[j]}" style="text-decoration:none">${c}</abbr></th>`).join("")}</tr>${x.rounds.map(([n,v,,ss])=>`<tr><td><button data-r="${n}">${v} ›</button></td>${long.map(l=>{const s=ss.find(([s])=>s===l||(l==="Practice 1"&&s==="Practice")),r=s&&s[1].find(r=>r[1]===d.num),t=l.startsWith("Race")?(x.grid[d.num]||{})[n+" "+l]||"":r?r[0]||"–":"";return `<td class="${t==="1"&&l.startsWith("Race")?"win":""}">${t}</td>`}).join("")}</tr>`).join("")}</table><p class="m">P is practice, Q is qualifying and R is a race. Race finishes are Pro class positions from the final standings, after penalties. Practice and qualifying positions are outright.</p>`}
 const REAL=`1,55,Nash Morris,Roadpod Racing,40:21.3735
 2,54,Bayley Hall,Eggleston/Vacationer Caravans,40:23.4487
 3,80,Brad Vaughan,Brad Jones Racing,40:23.7351
@@ -267,7 +300,7 @@ return h}
 const favText=f=>STAR+(f?"In favourites":"Add to favourites");
 function favBtn(d){const f=fav.includes(key(d));return `<button class="favbtn" data-fav="${key(d)}" aria-pressed="${f}">${favText(f)}</button>`}
 function profile(i){
-const d=D[i],lead=D[0].pts,done=!!R[cat];
+const d=D[i],full=RES[cat]?seasonGrid(d):"",lead=D[0].pts,done=!!R[cat];
 const row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
 let res="";const n=SCH[cat]&&SCH[cat][1][0];
 const next=n?row("Series' next round",n[1]+", "+n[0]+" 2027"):row("2027 dates","Not added yet");
@@ -276,7 +309,7 @@ else if(cat==="Super2"){const r=REAL.find(x=>x[2]===d.name);if(r)res=row("Adelai
 const fin=done&&R[cat].final;
 $("profile").innerHTML=`<div class="band"><div class="drv">${d.num?`<span class="plate">${d.num}</span>`:""}<div><h2>${d.name}</h2><p>${d.team}</p>${isIP(cat)?`<p>${cat.replace("Improved Production","").replace(/[()]/g,"").trim()}</p>`:""}</div></div></div>
 <div class="stats"><div><span class="num">${ord(i+1)}</span><span class="m">${fin?"Final 2026 position":"2026 position so far"}</span></div><div><span class="num">${d.pts}</span><span class="m">Points</span></div><div><span class="num">${i?(lead-d.pts?"−"+(lead-d.pts):"Level"):"–"}</span><span class="m">${i?"To the leader":fin?"2026 champion":"Leader"}</span></div></div>
-${favBtn(d)}<nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><table>${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts+" pts"):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}<p class="m">${R[cat]?R[cat].src:""}</p></div>`;
+${favBtn(d)}<nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><table>${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts+" pts"):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}${next}</table>${full}${res?`<h2>2026 results</h2><table>${res}</table>`:""}<p class="m">${R[cat]?R[cat].src:""}</p></div>`;
 page("profile")}
 function real(){
 ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);
@@ -316,16 +349,16 @@ $("day").innerHTML=h}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u])=>`<a class="card" target="_blank" rel="noopener" href="${esc(u)}"><span><b>${esc(t)}</b><span class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</span></span></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
 if(location.protocol.startsWith("http"))fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items&&j.items.length){NEWS=j.items;newsNote="Headlines last checked "+new Date(j.updated).toLocaleString("en-AU")+".";if(!$("news").hidden)news()}}).catch(()=>{});
-function open_(c){upcoming(c);cat=c;D=C[c];$("cinfo").textContent=R[c]?R[c].card:"";subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
-if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:0,week:c==="Super2",sched2:!!SCH[c]};
-nav.forEach(b=>b.hidden=!has[b.dataset.v]);nav[0].parentElement.hidden=!(has.week||has.sched2);show("ladder");page("cat")}
+function open_(c){upcoming(c);cat=c;D=C[c];rounds(c);$("cinfo").textContent=R[c]?R[c].card:"";subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
+if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:0,week:c==="Super2"||!!RES[c],sched2:!!SCH[c]};
+nav.forEach(b=>b.hidden=!has[b.dataset.v]);if(RES[c])$("sched").innerHTML="";nav[0].parentElement.hidden=!(has.week||has.sched2);show("ladder");page("cat")}
 $("allcards").onclick=$("favlist").onclick=openHit;
 $("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)go(toSeries(o.dataset.o))};
 $("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${car(c)}<span>${c}</span></label>`).join("");
 $("starSeries").onclick=()=>{mine=mine.includes(cat)?mine.filter(x=>x!==cat):[...mine,cat];save("cats",mine);seriesStar()};
 $("picks").onchange=()=>{mine=[...document.querySelectorAll("#picks input:checked")].map(x=>x.value);save("cats",mine)};
 $("who").onchange=stake;
-$("profile").onclick=e=>{const s=e.target.closest("[data-fav]");if(s){const f=setFav(s.dataset.fav);s.setAttribute("aria-pressed",f);s.innerHTML=favText(f)}
+$("profile").onclick=e=>{const r=e.target.closest("[data-r]");if(r){go(toRound(cat,r.dataset.r));return}const s=e.target.closest("[data-fav]");if(s){const f=setFav(s.dataset.fav);s.setAttribute("aria-pressed",f);s.innerHTML=favText(f)}
 const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
 $("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){go(toDriver(cat,+p.dataset.p));return}
 const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}};
@@ -338,15 +371,16 @@ const here=()=>location.hash.slice(1)||"home",spot={};
 let trail=[here()],forward=false;
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 function go(h){if(h===here()){scrollTo(0,0);return}forward=true;location.hash=h}
-function route(){const h=here(),d=h.match(/^driver-(.+?)--(.+)$/),c=Object.keys(C).find(c=>d?slug(c)===d[1]:toSeries(c)===h);
-if(d&&c){open_(c);const i=D.findIndex(x=>slug(x.name)===d[2]);if(i>=0)profile(i)}
-else if(c)open_(c);
+function route(){const h=here(),d=h.match(/^(?:driver|round)-(.+?)--(.+)$/),c=Object.keys(C).find(c=>d?slug(c)===d[1]:toSeries(c)===h);
+if(d&&c&&h.startsWith("round-")){open_(c);if(RES[c]&&RES[c].rounds[d[2]-1])round(+d[2])}
+else if(d&&c){open_(c);const i=D.findIndex(x=>slug(x.name)===d[2]);if(i>=0)profile(i)}
+else if(c){open_(c);if(!forward&&tabOf[c])show(tabOf[c]);else delete tabOf[c]}
 else{page(PAGES[h]||"day");if(h==="find"){search();if(forward)$("q").focus()}}}
 addEventListener("scroll",()=>{spot[trail[trail.length-1]]=scrollY},{passive:true});
 addEventListener("hashchange",()=>{const h=here(),was=forward;
 if(!was&&trail[trail.length-2]===h)trail.pop();else trail.push(h);
 const y=was?0:spot[h]||0;route();forward=false;scrollTo(0,y)});
-$("back").onclick=()=>{const h=here(),up=h.startsWith("driver-")?toSeries(cat):h.startsWith("series-")?"categories":"home";
+$("back").onclick=()=>{const h=here(),up=/^(driver|round)-/.test(h)?toSeries(cat):h.startsWith("series-")?"categories":"home";
 if(trail.length<2){go(up);return}history.back();setTimeout(()=>{if(here()===h)go(up)},400)};
 [["goDay","home"],["goFav","favourites"],["goAll","categories"],["goNews","latest-news"],["goSet","my-settings"]].forEach(([b,h])=>$(b).onclick=()=>go(h));
 $("goFind").onclick=()=>{if(here()!=="find")$("q").value="";go("find")};
