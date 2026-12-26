@@ -242,7 +242,7 @@ main a:not([class]){color:var(--accent)}
 <section id="event" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
-<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, GR Cup and V8 SuperUtes come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
+<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup and V8 SuperUtes come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
 <section id="round" hidden></section>
 <div id="cat" hidden>
@@ -285,40 +285,44 @@ C["Improved Production (Vic)"].forEach(d=>d.team="");
 /* Race results, one entry per series, from separate files: results.js (Wikipedia) and, where there is one, a file of full session sheets.
    results.js keeps one short line per driver; this spreads it into the same shape as the session sheets. */
 const RES=window.RES||{};
-for(const x of Object.values(RES))if(x.drivers){x.short=true;x.who={};x.no={};x.team={};x.grid={};x.pole={};
+for(const x of Object.values(RES))if(x.drivers){x.short=true;x.who={};x.no={};x.team={};x.grid={};x.pole={};x.fast={};
 x.standings=x.drivers.map(([id,no,name,team,pts])=>{x.who[id]=name;x.no[id]=no;x.team[id]=team;x.grid[id]={};return[id,name,pts,0,no,team]});
 const lines=x.drivers.map(d=>[d[0],d[5].split(" ")]);let at=0;
 x.rounds=x.rounds.map(([n,v,d,q])=>[n,v,d,Array.from({length:q},(_,k)=>{const rows=lines.map(([id,l])=>[id,l[at]]).filter(([,t])=>t!=="-").map(([id,t])=>{
-const pole=/p$|pf$/.test(t),fast=/\df$|pf$/.test(t),pos=t.replace(/(p|f|pf)$/,"");x.grid[id][n+" Race "+(k+1)]=pos;if(pole)x.pole[n+" Race "+(k+1)]=id;
+const pole=/p$|pf$/.test(t),fast=/\df$|pf$/.test(t),pos=t.replace(/(p|f|pf)$/,"");x.grid[id][n+" Race "+(k+1)]=pos;if(pole)x.pole[n+" Race "+(k+1)]=id;if(fast)x.fast[n+" Race "+(k+1)]=id;
 return[pos,id,x.team[id],"","",0,[pole&&"Pole position",fast&&"Fastest lap"].filter(Boolean).join(" · ")]});at++;
 return["Race "+(k+1),rows.sort((a,b)=>(+a[0]||99)-(+b[0]||99))]})])}
 /* What's at stake: the championship as it stood before race k, and the two things worth knowing.
    Uses only what was known then: earlier results, qualifying and the points scale. */
 const after=(c,n)=>{const q=RES[c].stake.races[n-1];return before(c,n,q+1,true,true)};
-function before(c,n,k,noGrid,whole){const x=RES[c],st=x.stake,id=(n,k)=>n+" Race "+k,half=st.half||[],from=st.from||1,adj=st.adj||{};
+function before(c,n,k,noGrid,whole){const x=RES[c],st=x.stake,id=(n,k)=>n+" Race "+k,half=st.half||[],reset=(st.reset||{})[n],from=reset?n:1,adj=st.adj||{};
 /* a round's scale is one letter, or one letter per race */
 const sc=(n,k)=>{const f=st.fmt[n-1];return st.scale[f.length>1?f[k-1]:f]};
 const val=(n,k,p)=>(sc(n,k)[p-1]||0)*(half.includes(id(n,k))?.5:1);
-const got=(q,n,k)=>{const p=+(x.grid[q]||{})[id(n,k)];return p?val(n,k,p):0};
+/* st.fl is [points for fastest lap, lowest place that earns them, last round they are given] */
+const got=(q,n,k)=>{const p=+(x.grid[q]||{})[id(n,k)];return p?val(n,k,p)+(st.fl&&n<=st.fl[2]&&p<=st.fl[1]&&x.fast[id(n,k)]===q?st.fl[0]:0):0};
 const ss=x.rounds[n-1][3],sheet=(ss.find(s=>s[0]==="Qualifying")||[0,[]])[1].filter(r=>!r[5]);
 /* drivers missing this round still hold their championship place, but cannot score */
 const ql=sheet.length?sheet:x.standings;if(!sheet.length)noGrid=true;
 const last=k>1?id(n,k-1):"",pole=(x.pole||{})[id(n,k)];
-const field=st.base?Object.keys(st.base):x.short?x.standings.map(r=>r[0]):[...ql.map(r=>sheet.length?r[1]:r[0]),...x.standings.map(r=>r[0]).filter(q=>sheet.length&&!ql.some(r=>r[1]===q))];
-let ds=field.map((num,i)=>{let pts=(st.base||adj)[num]||0,wk=0;for(let a=from;a<=n;a++){if(st.pole&&(x.pole||{})[id(a,1)]===num)pts+=st.pole;for(let b=1;b<=(a<n?st.races[a-1]:k-1);b++){const g=got(num,a,b);pts+=g;if(a===n)wk+=g}}return{num,no:(x.no||{})[num]||num,name:x.who[num],pts,wk,q:i+1,start:0,pole:pole===num,here:x.short?x.rounds[n-1][3].some(s=>s[1].some(q=>q[1]===num)):i<ql.length}}).filter(d=>d.here||d.pts>0);
+const field=reset?Object.keys(reset):x.short?x.standings.map(r=>r[0]):[...ql.map(r=>sheet.length?r[1]:r[0]),...x.standings.map(r=>r[0]).filter(q=>sheet.length&&!ql.some(r=>r[1]===q))];
+let ds=field.map((num,i)=>{let pts=(reset||adj)[num]||0,wk=0;for(let a=from;a<=n;a++){if(st.pole&&(x.pole||{})[id(a,1)]===num)pts+=st.pole;for(let b=1;b<=(a<n?st.races[a-1]:k-1);b++){const g=got(num,a,b);pts+=g;if(a===n)wk+=g}if(st.fix&&!reset&&(a<n||whole))pts+=st.fix[a-1][num]||0}return{num,no:(x.no||{})[num]||num,name:x.who[num],pts,wk,q:i+1,start:0,pole:pole===num,here:x.short?x.rounds[n-1][3].some(s=>s[1].some(q=>q[1]===num)):i<ql.length}}).filter(d=>d.here||d.pts>0);
 const on=ds.filter(d=>d.here);
 /* the regulations: race 1 on qualifying, race 3 on points from races 1 and 2; race 2 uses second-best laps, which we do not have */
 if(!x.short){if(k===1&&!noGrid)on.forEach(d=>d.start=d.q);if(k===3)[...on].sort((a,b)=>b.wk-a.wk||a.q-b.q).forEach((d,i)=>d.start=i+1)}
 /* some series start a race in the finishing order of the one before */
 else if((st.start||{})[k]==="prev"){const fin=d=>+(x.grid[d.num]||{})[last]||99;[...on].filter(d=>fin(d)<99).sort((a,b)=>fin(a)-fin(b)).forEach((d,i)=>d.start=i+1)}
-ds.sort((a,b)=>b.pts-a.pts).forEach((d,i)=>d.pos=i+1);
+const rank=q=>x.standings.findIndex(r=>r[0]===q);
+ds.sort((a,b)=>b.pts-a.pts||rank(a.num)-rank(b.num)).forEach((d,i)=>d.pos=i+1);
 const w=p=>sc(n,k)[p-1]||0,starts=on.some(d=>d.start);
 let left=0;for(let a=n;a<=st.races.length;a++)for(let b=a===n?k+1:1;b<=st.races[a-1];b++)left+=sc(a,b)[0]+(b===1?st.pole||0:0);
+/* a points reset still to come means nobody can win the title yet */
+if(Object.keys(st.reset||{}).some(a=>a>n))left=1e6;
 if(starts)[...ds].map(d=>[d,d.pts+(d.start?w(d.start):0)]).sort((a,b)=>b[1]-a[1]).forEach(([d],i)=>d.then=i+1);
 if(whole)return ds;
-return{ds,w,left,cars:Math.max(ds.length,x.rounds[n-1][3][k-1][1].length),starts,first:n===from&&k===1&&!st.base}}
+return{ds,w,left,where:reset?"in the Finals":"in the championship",cars:Math.max(ds.length,x.rounds[n-1][3][k-1][1].length),starts,first:n===1&&k===1,cut:(st.cut||{})[n],final:!!reset&&left<1e6,reset:!!reset,last:k===st.races[n-1],won:q=>reset?Array.from({length:k-1},(_,i)=>i+1).some(i=>(x.grid[q]||{})[id(n,i)]==="1"):false,seed:n>1&&reset?reset:0}}
 /* every point worth making about one driver, best first: [weight, headline, detail] */
-function points(d,{ds,w,left,first,cars}){const out=[],L=ds[0],n=d.start,at=i=>ds[i-1];
+function points(d,b){const{ds,w,left,first,cars}=b;const out=[],L=ds[0],n=d.start,at=i=>ds[i-1];
 const poleSays=`A win is worth ${w(1)} points, ${w(1)-w(2)} more than second.`;
 if(first){if(d.pole)out.push([60,"Starts from pole",poleSays]);else if(n)out.push([n<=3?60-n:20-n,`Starts ${ord(n)}`,n===1?`A win is worth ${w(1)} points, ${w(1)-w(2)} more than second.`:`Everyone starts the season on zero. Finishing there would score ${w(n)} points.`]);return out}
 const done=L.pts-at(2).pts>left+w(1);
@@ -330,12 +334,18 @@ if(o)out.push([(d.then===1?95:80-d.then*5)+Math.min(9,d.pos-d.then),`Could move 
 if(n&&d.then>d.pos){const o=ds.filter(r=>r.pos>d.pos&&r.here&&r.start&&r.then<d.then).sort((a,b)=>a.then-b.then)[0];
 if(o)out.push([78-d.pos*5,`At risk of losing ${ord(d.pos)}`,`Starts ${ord(n)}, with ${o.name} ${ord(o.start)}. If everyone finishes where they start, ${o.name} moves ahead in the championship.`])}
 const up=at(d.pos-1),dn=at(d.pos+1);
-if(d.pole)out.push([72-d.pos,"Starts from pole",up&&up.here&&up.pts-d.pts<w(1)?`${ord(d.pos)} in the championship and ${up.pts-d.pts} behind ${up.name}. ${poleSays}`:dn&&!up?`Already leads the championship, by ${d.pts-dn.pts}. ${poleSays}`:poleSays]);
+/* the Supercars finals: who is on the wrong side of the line, and who is only just safe */
+if(b.cut&&!b.final){const N=b.cut,inn=at(N),out1=at(N+1),t=b.reset?"the next finals round":"the Finals",race=b.last?"after this race":"after this round",also=b.reset?" A race win here also sends a driver through.":"";
+if(b.won(d.num))out.push([46-d.pos,"Already through",`Won earlier this weekend, which guarantees a place in ${t}.`]);
+else if(d.pos>N&&d.pos<=N+4){const g=inn.pts-d.pts;out.push([98-(d.pos-N)*3-g/20,g?`${g} point${g===1?"":"s"} from safety`:"Level with the cut line",`${ord(d.pos)}, and only the top ${N} ${race} reach ${t}. ${inn.name} holds the last place.${also}`])}
+else if(d.pos===N&&out1)out.push([97,"Holding the last safe place",`${d.pts-out1.pts} point${d.pts-out1.pts===1?"":"s"} ahead of ${out1.name}. Only the top ${N} ${race} reach ${t}.${also}`]);
+else if(d.pos<N&&d.pos>=N-2&&out1&&d.pts-out1.pts<w(1))out.push([80-(N-d.pos)*4,"Not safe yet",`${ord(d.pos)}, ${d.pts-out1.pts} points above the cut. Only the top ${N} ${race} reach ${t}.${also}`])}
+if(d.pole)out.push([72-d.pos,"Starts from pole",up&&up.here&&up.pts-d.pts<w(1)?`${ord(d.pos)} ${b.where} and ${up.pts-d.pts} behind ${up.name}. ${poleSays}`:dn&&!up?`Already leads the ${b.reset?"Finals":"championship"}, by ${d.pts-dn.pts}. ${poleSays}`:poleSays]);
 if(up&&!up.here){const g=up.pts-d.pts;let p=0;while(p<cars&&w(p+2)>g)p++;out.push([40-d.pos*2-g/10,`${g} point${g===1?"":"s"} behind ${up.name}`,`${up.name} isn't racing this round. ${w(1)>g?`Finishing ${ord(p+1)}${p?" or better":""} takes ${ord(up.pos)} in the championship.`:"A win isn't enough to catch up in this race."}`])}
 else if(up){const g=up.pts-d.pts;let p=2;while(p<=cars&&d.pts+w(1)<=up.pts+w(p))p++;
 const can=p<=cars;
-out.push([(can?50:15)-d.pos*2-g/10,g?`${g} point${g===1?"":"s"} behind ${up.name}`:`Level with ${up.name}`,(n&&up.start?`Starts ${ord(n)}, with ${up.name} ${ord(up.start)}. `:"")+(can?`A win takes ${ord(up.pos)} in the championship if ${up.name} finishes ${ord(p)} or lower.`:`Even a win can't take ${ord(up.pos)} in this race, unless ${up.name} fails to finish.`)])}
-else if(dn){const g=d.pts-dn.pts;out.push([45-g/10,`Leads the championship by ${g}`,(n&&dn.start?`Starts ${ord(n)}, with ${dn.name} ${ord(dn.start)}. `:"")+(g>=w(1)?`${dn.name} can't take the lead in this race.`:`A win is worth ${w(1)} points, so ${dn.name} can still take the lead.`)])}
+out.push([(can?50:15)-d.pos*2-g/10,g?`${g} point${g===1?"":"s"} behind ${up.name}`:`Level with ${up.name}`,(n&&up.start?`Starts ${ord(n)}, with ${up.name} ${ord(up.start)}. `:"")+(can?`A win takes ${ord(up.pos)} ${b.where} if ${up.name} finishes ${ord(p)} or lower.`:`Even a win can't take ${ord(up.pos)} in this race, unless ${up.name} fails to finish.`)])}
+else if(dn){const g=d.pts-dn.pts;out.push([45-g/10,`Leads the ${b.reset?"Finals":"championship"} by ${g}`,(n&&dn.start?`Starts ${ord(n)}, with ${dn.name} ${ord(dn.start)}. `:"")+(g>=w(1)?`${dn.name} can't take the lead in this race.`:`A win is worth ${w(1)} points, so ${dn.name} can still take the lead.`)])}
 if(up&&up.here&&up.pts-d.pts>w(1))out[out.length-1][2]=(n?`Starts ${ord(n)}. `:"")+`${up.name} can't be caught in this race. ${dn?`${dn.name} is ${d.pts-dn.pts} points behind.`:""}`;
 return out.sort((a,b)=>b[0]-a[0])}
 function twoKeys(c,b){const mine2=b.ds.filter(d=>d.here&&fav.includes(c+"|"+d.name)).map(d=>[d,points(d,b)[0],1]).filter(x=>x[1]).sort((a,z)=>z[1][0]-a[1][0]);
@@ -343,14 +353,15 @@ const all=b.ds.filter(d=>d.here).map(d=>[d,points(d,b)[0],0]).filter(x=>x[1]).so
 /* skip a driver already named, so the two points tell two stories */
 for(const pass of [1,0])for(const x of all)if(pick.length<2&&!pick.some(p=>p[0]===x[0]||pass&&(p[1][2]+p[1][1]).includes(x[0].name)||pass&&(x[1][2]+x[1][1]).includes(p[0].name)))pick.push(x);
 return pick}
-const keyCards=(c,b)=>twoKeys(c,b).map(([d,p,f])=>`<button class="card key${f?" fv":""}" data-c="${c}" data-num="${d.num}"><span class="top">${plate({num:d.no},c)}<span><span class="name">${d.name}</span><span class="m">${b.first?"Season opener":`${ord(d.pos)} in the championship, ${d.pts} points`}</span></span></span><p><b>${p[1]}</b></p><p>${p[2]}</p></button>`).join("");
+const keyCards=(c,b)=>twoKeys(c,b).map(([d,p,f])=>`<button class="card key${f?" fv":""}" data-c="${c}" data-num="${d.num}"><span class="top">${plate({num:d.no},c)}<span><span class="name">${d.name}</span><span class="m">${b.first?"Season opener":`${ord(d.pos)} ${b.where}, ${d.pts} points`}</span></span></span><p><b>${p[1]}</b></p><p>${p[2]}</p></button>`).join("");
 let replay={};
 /* say plainly how the points before each race were worked out */
 function keyNote(x,b,k){const a=Object.entries(x.stake.adj||{}).filter(([q])=>b.ds.slice(0,5).some(d=>d.num===q));
-if(x.stake.base)return"The four finalists started this round on 5,000 points plus a bonus of 150, 120, 96 or 78. No one else could win the title.";
+if(b.reset)return`Points were reset before this round: ${b.ds.length} finalists started on ${b.ds.length===10?"3,000":b.ds.length===7?"4,000":"5,000"} plus a bonus for the stage before.`;
+if(x.stake.fix)return(b.starts?"":"Only pole position is known for the start. ")+"Points are rebuilt from race finishes and corrected to the official standings after each round where those were printed.";
 return(b.starts?"Start positions are the finishing order of the race before, ahead of any grid penalties. ":"Only pole position is known for the start. ")+"Points are rebuilt from race finishes."+(a.length?` ${a.map(([q,v])=>`${x.who[q]}'s official total is ${Math.abs(v)} ${v>0?"higher":"lower"}`).join(", and ")} than those finishes give, so that is counted from the start of the season.`:"")}
 function keys(c){const x=RES[c];if(!x||!x.stake){$("keys").innerHTML="";return}
-const opts=x.rounds.flatMap(([n,v,,ss])=>ss.filter(([s])=>n>=(x.stake.from||1)&&s.startsWith("Race")).map(([s])=>[n,+s.slice(5),v]));
+const opts=x.rounds.flatMap(([n,v,,ss])=>ss.filter(([s])=>s.startsWith("Race")).map(([s])=>[n,+s.slice(5),v]));
 const cur=replay[c]||(()=>{const o=opts.filter(([n,k])=>{const b=before(c,n,k);return b.ds.some(d=>points(d,b).some(p=>p[0]===100))})[0]||opts[0];return o[0]+"-"+o[1]})();
 const [n,k]=cur.split("-").map(Number),b=before(c,n,k),v=x.rounds[n-1][1];
 $("keys").innerHTML=`<label for="pickRace">Replay a 2026 race</label><select id="pickRace">${opts.map(([a,r,t])=>`<option value="${a}-${r}"${a+"-"+r===cur?" selected":""}>${t}, Race ${r}</option>`).join("")}</select>
@@ -362,7 +373,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cat="Super2",D=C[cat],mine=load("cats",[]);
 const $=id=>document.getElementById(id);
 let fav=load("fav2",[]);
-for(const c in RES)if(C[c]&&RES[c].standings){C[c]=RES[c].standings.map(([num,name,pts,,no,team])=>{const o=C[c].find(d=>d.num===(no||num)&&(!no||d.name===name));
+for(const c in RES)if(C[c]&&RES[c].standings){C[c]=RES[c].standings.map(([num,name,pts,,no,team])=>{const o=C[c].find(d=>d.num===(no||num)&&(!no||d.name===name||/^[A-Z]\. /.test(d.name)&&d.name.slice(3)===name.replace(/^\S+ /,"")));
 if(o&&o.name!==name)fav=fav.map(f=>f===c+"|"+o.name?c+"|"+name:f);return{id:num,num:no||num,name,team:team||(o?o.team:""),pts}});if(c===cat)D=C[c];R[c].src=(RES[c].short?"Final 2026 points. ":"")+RES[c].src}
 const tag=d=>d.num?"#"+d.num+" ":"";
 const ord=n=>n+(["st","nd","rd"][n-1]||"th");
@@ -449,10 +460,16 @@ const now=clock(),e=events().find(e=>isOn(e,now)&&sess(e).some(s=>s.c===cat&&s.r
 if(e&&x&&x.stake&&d.id){const s=sess(e).find(s=>s.c===cat&&s.r&&s.to>now),b=before(cat,...s.r,!quali(sess(e),s,now)),q=b.ds.find(z=>z.num===d.id&&z.here),ps=q?points(q,b).slice(0,3):[];
 if(ps.length)h+=`<h2>${s.n}</h2><p class="m">${s.from<=now?`Started ${hm(s.from)}`:`Starts ${wait(s.from,now)}`}</p>${ps.map(p=>`<div class="say"><b>${p[1]}</b><p>${p[2]}</p></div>`).join("")}`}
 if(!h)h=`<div class="say"><b>${R[cat].final?`Finished 2026 in ${ord(i+1)}`:`${ord(i+1)} in the loaded standings, which are not final`}</b><p>Closest rival: ${tag(r)}${r.name}, ${g(r)?`${g(r)} points ${above?"ahead":"behind"}`:"level on points"}.</p></div>`;
-return h+climb(d)}
+return h+climb(d)+finals(d)}
+/* how a Supercars finalist went in each finals round */
+function finals(d){const x=RES[cat],st=x&&x.stake;if(!st||!st.reset)return"";const past=climbStop();
+const rows=Object.keys(st.reset).filter(n=>n<past&&d.id in st.reset[n]).map(n=>{const all=after(cat,+n),q=all.find(z=>z.num===d.id),through=x.stake.reset[+n+1];return[x.rounds[n-1][1],`${ord(q.pos)} of ${all.length}`,through?(d.id in through?"Through":"Out"):q.pos===1?"Champion":q.pts+" pts"]});
+return rows.length?`<h2>In the Finals</h2><table>${rows.map(([v,p,t])=>`<tr><td>${v}</td><td class="n"><b>${p}</b></td><td class="n">${t}</td></tr>`).join("")}</table><p class="m">Points reset before each finals round, so only the order within that round counts.</p>`:""}
+/* during an event, stop before the round that is still being run */
+function climbStop(){const now=clock(),e=events().find(e=>isOn(e,now)&&sess(e).some(s=>s.c===cat&&s.r&&s.to>now));return e?sess(e).find(s=>s.c===cat&&s.r&&s.to>now).r[0]:99}
 /* championship place after each round, rebuilt from race finishes */
-function climb(d){const x=RES[cat];if(!x||!x.stake||x.stake.base||!d.id)return"";
-const now=clock(),e=events().find(e=>isOn(e,now)&&sess(e).some(s=>s.c===cat&&s.r&&s.to>now)),stop=e?sess(e).find(s=>s.c===cat&&s.r&&s.to>now).r[0]:99;
+function climb(d){const x=RES[cat];if(!x||!x.stake||!d.id)return"";
+const stop=Math.min(climbStop(),...Object.keys(x.stake.reset||{}).map(Number));
 const rows=x.rounds.filter(r=>r[0]<stop).map(([n,v,,ss])=>{const q=after(cat,n).find(z=>z.num===d.id);return q?[v,q.pos,q.pts,n]:0}).filter(Boolean);
 const N=rows.length,mx=Math.max(4,...rows.map(q=>q[1])),X=i=>34+i*(286/Math.max(1,N-1)),Y=v=>28+(v-1)*(104/(mx-1)),e2=rows[N-1];
 const plot=N<2?"":`<svg class="chart" viewBox="0 0 360 160" role="img" aria-label="Championship place after each round, from ${ord(rows[0][1])} to ${ord(e2[1])}"><path d="M34 ${Y(1)}H320M34 ${Y(mx)}H320" stroke="var(--line)"/><text x="8" y="${Y(1)+5}">1st</text><text x="8" y="${Y(mx)+5}">${ord(mx)}</text><path d="M${rows.map((q,i)=>X(i)+" "+Y(q[1])).join("L")}" fill="none" stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round"/>${rows.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q[1])}" r="5" fill="var(--ln)" stroke="var(--card)" stroke-width="2"/><text x="${X(i)}" y="154" text-anchor="middle">R${q[3]}</text>`).join("")}<text class="e" x="${X(N-1)+9}" y="${Y(e2[1])+7}">${ord(e2[1])}</text></svg>`;

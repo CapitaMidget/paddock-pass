@@ -1,7 +1,8 @@
 /* 2026 race results from Wikipedia season pages, reused under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-   Sources: https://en.wikipedia.org/wiki/2026_Super2_Series, https://en.wikipedia.org/wiki/2026_GR_Cup, https://en.wikipedia.org/wiki/2026_SuperUtes_Series, https://en.wikipedia.org/wiki/2026_Supercars_Championship.
+   Sources: https://en.wikipedia.org/wiki/2026_Super2_Series, https://en.wikipedia.org/wiki/2026_GR_Cup, https://en.wikipedia.org/wiki/2026_SuperUtes_Series, https://en.wikipedia.org/wiki/2026_Supercars_Championship, https://en.wikipedia.org/wiki/2026_Porsche_Carrera_Cup_Australia.
    Each driver: [id, car number, name, team, final points, one entry per race]. p is pole position, f is fastest lap, - did not take part.
-   stake.adj is the official total minus the total rebuilt from finishing positions. */
+   stake.adj is the official total minus the total rebuilt from finishing positions. stake.fix is the same, round by round.
+   stake.reset is the points Supercars finalists started each finals round on; stake.cut is how many go through after it. */
 window.RES=Object.assign({
 "Super2":{"src":"Race results: Wikipedia, \"2026 Super2 Series\", CC BY-SA 4.0.",
 "rounds":[[1,"Sydney Motorsport Park","20–22 Feb",2],[2,"Darwin","19–21 Jun",2],[3,"Perth (Wanneroo)","31 Jul – 2 Aug",2],[4,"Bathurst","8–11 Oct",2],[5,"Sandown","6–8 Nov",2],[6,"Adelaide","26–29 Nov",2]],
@@ -115,9 +116,9 @@ window.RES=Object.assign({
 ["21b","21","Jordan Freestone","Greyhound Finance",100,"14 13 DNS 12 - - - - - - - - - - - - - - - - - - - -"],
 ["38","38","Jack Boyd","Inverell Ford Racing Division",95,"- - - - - - - - - - - - - - - - - - - - Ret 14 13 15"],
 ["3b","3","Michael Clark","Greyhound Finance",88,"- - - - - - - - 19 Ret 19 17 - - - - - - - - - - - -"]]},
-"Supercars":{"src":"Race results: Wikipedia, \"2026 Supercars Championship\", CC BY-SA 4.0.",
+"Supercars":{"src":"Race results: Wikipedia, \"2026 Supercars Championship\", CC BY-SA 4.0. Points before each round checked against the standings printed by V8 Sleuth.",
 "rounds":[[1,"Sydney Motorsport Park","20–22 Feb",3],[2,"Melbourne","5–8 Mar",4],[3,"Taupō, NZ","10–11 Apr",2],[4,"Christchurch, NZ","17–19 Apr",4],[5,"Symmons Plains","22–24 May",3],[6,"Darwin","19–21 Jun",3],[7,"Townsville","10–12 Jul",3],[8,"Perth (Wanneroo)","31 Jul – 2 Aug",3],[9,"Queensland Raceway","21–23 Aug",3],[10,"The Bend 500","11–13 Sep",1],[11,"Bathurst 1000","8–11 Oct",1],[12,"Gold Coast 500","23–25 Oct",2],[13,"Sandown 500","6–8 Nov",2],[14,"Adelaide Grand Final","26–29 Nov",3]],
-"stake":{"scale":{"S":[50,46,42,39,36,33,30,28,26,24,22,20,18,17,16,14,13,12,11,10,9,9,8,7,6,5,4,3,2,1],"L":[125,115,106,97,90,82,76,70,64,59,54,50,46,42,39,36,33,30,28,26,24,22,20,18,17,16,14,13,12,11]},"fmt":["L","L","L","L","L","L","L","L","L","L","L","L","L","SLL"],"from":14,"races":[3,4,2,4,3,3,3,3,3,1,1,2,2,3],"base":{"19":5150,"17":5120,"88":5096,"1":5078}},
+"stake":{"scale":{"A":[60,55,51,47,43,40,36,33,31,28,26,24,22,20,19,17,16,15,13,12,11,10,9,8,7,6,5,4,3,2],"B":[120,110,102,93,86,79,73,67,62,57,52,48,44,41,37,34,32,29,27,25,23,21,19,18,16,15,14,13,12,11],"M":[75,69,63,58,54,49,45,42,38,35,33,30,28,25,23,21,20,18,17,15,14,13,12,11,10,9,8,7,6,5],"C":[80,74,68,62,57,53,49,45,41,38,35,32,29,27,25,23,21,19,18,16,15,14,13,12,11,10,9,8,7,6],"D":[140,129,118,109,100,92,85,78,72,66,61,56,51,47,44,40,37,34,31,29,26,24,22,21,19,17,16,15,14,12],"E":[300,276,254,234,215,198,182,167,154,142,130,120,110,101,93,86,79,73,67,62,57,52,48,44,41,37,34,32,29,27],"F":[150,138,127,117,107,99,91,84,77,71,65,60,55,51,47,43,40,36,33,31,28,26,24,22,20,19,17,16,15,13],"S":[50,46,42,39,36,33,30,28,26,24,22,20,18,17,16,14,13,12,11,10,9,9,8,7,6,5,4,3,2,1],"L":[125,115,106,97,90,82,76,70,64,59,54,50,46,42,39,36,33,30,28,26,24,22,20,18,17,16,14,13,12,11]},"fmt":["ABB","M","C","CCCD","CCD","ABB","ABB","CCD","CCD","E","E","F","F","SLL"],"fl":[5,15,9],"cut":{"11":10,"12":7,"13":4},"reset":{"12":{"19":3150,"88":3145,"888":3103,"17":3096,"26":3066,"6":3057,"18":3048,"1":3039,"2":3030,"4":3021},"13":{"19":4150,"88":4120,"17":4096,"1":4078,"888":4066,"6":4057,"18":4048},"14":{"19":5150,"17":5120,"88":5096,"1":5078}},"races":[3,4,2,4,3,3,3,3,3,1,1,2,2,3],"fix":[{},{"18":5,"1":-5,"4":3,"7":-2,"8":4,"31":2,"14":-22,"10":3,"777":2,"3":2,"38":1,"96":2,"11":3,"9":2},{},{"88":55,"19":43,"17":39,"6":31,"26":33,"18":28,"888":47,"1":53,"2":60,"4":29,"7":36,"55":24,"8":24,"31":20,"20":13,"14":17,"10":5,"777":9,"3":19,"38":-11,"36":13,"96":15,"9":10},{},{"14":2,"10":2,"3":-42,"36":-8,"11":2},{},{"1":-17,"7":2},{"18":3,"2":-14,"4":3,"7":1,"55":4,"8":3,"20":-22,"14":4,"10":1,"777":4,"3":3,"96":2,"11":4},{"17":7,"6":9,"10":-34,"9":8},{},{},{},{"20":-42,"99":8,"17b":7,"10b":-32,"15":11,"15b":10,"6b":9,"5b":121}]},
 "drivers":[
 ["88","88","Broc Feeney","Triple Eight",5388,"1 6 1p 3 7 1p Ret 4 2f 10 5 2 3 4f 2 1pf 14 7 5 10 8 6 7f 1f 2p 4f 3 1 23 11 9p 1p 11 4 3 1pf 1pf"],
 ["19","19","Matt Payne","Grove Racing",5345,"4 3 2 2 2p Ret 20f 5 5 4p 19f 1f 1pf 8 3 2 3 4 2 3 1 2 1p 2p 1 2 6p Ret 6 5 3 6 2pf 1p 4 4 10"],
@@ -143,7 +144,7 @@ window.RES=Object.assign({
 ["9","9","Jobe Stewart","Erebus Motorsport",904,"23 16 22 20 22 16 18 Ret 22 16 17 20 20 21 22 22 19 23 19 22 20 18 18 16 18 22 Ret 21 15 16 21 Ret 14 22 8 Ret 13"],
 ["11","11","Jackson Walls","Triple Eight",877,"18 19 14 24 16 12 16 22 Ret 21 22 24 21 22 21 18 22 20 23 18 18 16 17 24 20 15 17 17 19 23 15 20 23 24 16 19 Ret"],
 ["777","777","Declan Fraser","PremiAir Racing",788,"19 12 21 22 12 15 11 14 23 18 20 22 10 16 23 17 20 15 18 21 21 21 21 12 16 23 16 19 Ret 18 - - - - - - -"],
-["9b","9","Jarrod Hughes","Erebus Motorsport",466,"- - - - - - - - - - - - - - - - - - - - - - - - - - - - 15 16 19 16 12 20 5 7 Ret"],
+["99","99","Jarrod Hughes","Erebus Motorsport",466,"- - - - - - - - - - - - - - - - - - - - - - - - - - - - 15 16 19 16 12 20 5 7 Ret"],
 ["17b","17","Todd Hazelwood","Dick Johnson Racing",441,"- - - - - - - - - - - - - - - - - - 12 - - - - - - - - - 16 1 - - - - - - -"],
 ["10b","10","Aaron Seton","Matt Stone Racing",438,"- - - - - - - - - - - - - - - - - - - 26 23 22 - - - 26 20 22 12 3 - - - - - - -"],
 ["5","5","Reuben Goodall","Tickford Racing",328,"- - - - - - - - - - - - - - - - - - - 25 24 23 - - - - - - 11 9 - - - - - - -"],
@@ -151,4 +152,30 @@ window.RES=Object.assign({
 ["15b","15","Craig Lowndes","Team 18",262,"- - - - - - - - - - - - - - - - - - - - - - - - - - - - 13 10 - - - - - - -"],
 ["6b","6","Mark Winterbottom","Tickford Racing",224,"- - - - - - - - - - - - - - - - - - 22 - - - - - - - - - 14 15 - - - - - - -"],
 ["5b","5","Ben Gomersall","Tickford Racing",220,"- - - - - - - - - - - - - - - - - - - - - - - - - 25 22 23 22 - - - - - - - -"],
-["34","34","James Moffat","Garry Rogers Motorsport",67,"- - - - - - - - - - - - - - - - - - - - - - - - - - - - - 19 - - - - - - -"]]}},window.RES);
+["34","34","James Moffat","Garry Rogers Motorsport",67,"- - - - - - - - - - - - - - - - - - - - - - - - - - - - - 19 - - - - - - -"]]},
+"Carrera Cup":{"src":"Race results: Wikipedia, \"2026 Porsche Carrera Cup Australia\", CC BY-SA 4.0. Places are among Pro class cars, worked out from the overall places on that page, so a few near the back may differ from the official results.",
+"rounds":[[1,"Albert Park","5–8 Mar",3],[2,"Darwin","19–21 Jun",2],[3,"Queensland Raceway","21–23 Aug",2],[4,"The Bend","11–13 Sep",1],[5,"Bathurst","8–11 Oct",3],[6,"Gold Coast","23–25 Oct",3],[7,"Adelaide","26–29 Nov",3]],
+"stake":{"scale":{"S":[60,50,42,36,34,32,30,28,26,24,22,20,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"E":[90,75,63,54,51,48,45,42,39,36,33,30,27,26,24,23,21,20,18,17,15,14,12,11,9,8,6,5,3,2]},"fmt":["S","E","E","E","S","S","S"],"half":["6 Race 3"],"races":[3,2,2,1,3,3,3],"adj":{"78":-17.0,"15":-25.0,"911":-19.0,"1":-36.0,"89":-17.0,"999":-17.0,"91":-10.0,"3":14,"29":-25.0,"24":-1,"18":-22,"81":43,"100":-25}},
+"drivers":[
+["12","12","Harri Jones","McElrea Racing",869,"3 3f 1f 3 1 1f 1f 1f 1 3 1 1f 2 1f Retf - -"],
+["78","78","Aaron Love","TekworkX Motorsport",702,"6 7 5 2 12 2 12 3 4 13 14 4 3 3 1p 1 1"],
+["15","15","Clay Osborne","TekworkX Motorsport",687,"1p 5 4 1pf 2f 5 2 16 11 11 8 3 4 4 7 8 3"],
+["2","2","David Russell","EMA Motorsport",678,"5 13 13 8 9 3 3 2 3 2 2 6 6 6 5 3 8"],
+["911","911","Glen Wood","EBM",548,"4 4 6 5 10 7 15 6 15 5 10 5 5 5 2 2 Ret"],
+["23","23","Lachlan Bloxsom","McElrea Racing",518,"9 16 10 7 8 4 Ret 5 7 1 5 10 12 7 8 9 10"],
+["1","1","Dylan O'Keeffe","GWR RAM Motorsport",507,"2 2 3 10 4 Ret 4 15 6 4 3 12 9 11 DSQ 5 6"],
+["53","53","Max Geoghegan","EMA Motorsport",492,"10 9 8 16 16 6 11 11 5 6 7 7 11 8 9 6 5"],
+["89","89","Tom Bewley","EBM",475,"16 10 Ret 6 5 Retp 14 4p 14 Ret DNS 2p 1f 2 4 4 2"],
+["999","999","Angelo Mouzouris","Sonic Motor Racing Services",440,"11 6 7 9 11 8 7 10 9 7 6 14 8 9 6 Ret DNS"],
+["91","91","Jake Santalucia","Wall Racing",416,"12 8 9 14 7 10 5 14 - - - 9 10 12 3 7 4"],
+["3","3","Josh Thomas","TekworkX Motorsport",330,"15 Ret 15 17 14 9 6 12 12 Ret 11 - - - 10 10 7"],
+["29","29","Amar Sharma","Vast Motorsport",311,"DSQ 15 16 18 17 12 13 13 13 12 12 11 13 10 11 11 9"],
+["777","777","Marcos Flack","Sonic Motor Racing Services",259,"- - - 11 Ret 11 8 9 2 9 4 - - - - - -"],
+["24","24","Daniel Quimby","McElrea Racing",258,"- - - 13 6 14 10 - 8 8 13 13 7 Ret Ret - -"],
+["18","18","Diesel Thomas","TekworkX Motorsport",252,"14 12 11 15 13 Ret DNS 7 10 10 9 8 14 DSQ - - -"],
+["66","66","Marco Giltrap","EBM",159,"- - - 4 3 - - 8 - - - - - - - - -"],
+["79","79","Ryan Casha","DNA Autosport",155,"13 14 Ret 12 15 13 9 - - - - - - - - - -"],
+["99","99","Marcus Amand","TekworkX Motorsport",140,"7f 1 2 - - - - - - - - - - - - - -"],
+["81","81","Tom McLennan","EBM",43,"- - - - - Ret DNS - - - - - - - - - -"],
+["8","8","Dean Fiore","Melbourne Performance Centre",39,"Ret 11 14 - - - - - - - - - - - - - -"],
+["100","100","Dale Wood","EBM",23,"8 Ret 12 - - - - - - - - - - - - - -"]]}},window.RES);
