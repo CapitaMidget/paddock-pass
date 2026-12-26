@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 def is_race_day(day, rounds):
     """rounds: [first day, day after the last, venue, series]; days are YYYYMMDD."""
-    return any(first <= day < end and set(series) != {"State racing"} for first, end, _, series in rounds)
+    return any(first <= day < end and set(series) != {"State Racing"} for first, end, _, series in rounds)
 
 def load(path="index.html"):
     with open(path, encoding="utf-8") as f:
