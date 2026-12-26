@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">
+<title>Paddock Pass</title>
+<meta name="claude:search" content="A prototype motorsport race tracker for Australian motorsport fans, with 2026 standings for four support series, sample Touring Car Masters data and the 2027 Supercars calendar. Follow drivers, open driver profiles, read the ladder and view weekend sessions and results.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: phone-first single column, tabbed views */
+:root{--bg:#eef0f3;--card:#fff;--fg:#141a24;--mute:#566072;--line:#d5dae2;--accent:#0b63ce;--hi:#ffd23f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{margin:0;font-size:28px;font-style:italic}
+p{margin:6px 0}.m{color:var(--mute);font-size:13px}
+nav{display:flex;gap:6px;margin:14px 0}
+button:disabled{opacity:.5}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+nav button{flex:1}
+nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right}
+tr.f>td{background:var(--hi);color:#141a24}
+tr.f>td .m,tr.f>td .link,tr.f>td .star{color:#141a24}
+tr.f>td:first-child{box-shadow:inset 4px 0 #b07d00}
+.card{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}
+.pick{display:flex;gap:10px;align-items:center;padding:10px 0;margin:0;border-bottom:1px solid var(--line)}
+h2{font-size:19px;margin:8px 0}
+.link{border:0;background:none;padding:0;color:var(--accent);text-align:left}
+#q{box-sizing:border-box;width:100%;margin:10px 0;padding:10px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px}
+main{padding-bottom:90px!important}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#2c4a7c;padding-bottom:env(safe-area-inset-bottom,0px)}
+#bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:8px 0;font-size:11px;color:#ccd8ee}
+#bar button[aria-current=page]{color:#fff;font-weight:700;background:#3d619b}
+.fv{border-left:6px solid var(--hi)}
+a.cal{display:inline-block;margin-top:6px;color:var(--accent)}
+div.card{box-sizing:border-box;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 12px}
+summary{padding:14px 0;font-weight:700;cursor:pointer}
+.star{border:0;background:none;color:var(--accent);font-size:18px;padding:0 4px}
+label{display:block;margin:8px 0 4px}select{width:100%}
+</style>
+<main>
+<h1>Paddock Pass</h1>
+<p class="m">Prototype · not an official app</p>
+<input id="q" type="search" placeholder="Search a series or driver" autocomplete="off" aria-label="Search a series or driver">
+<section id="search" hidden></section>
+<section id="favs" hidden><h2>Favourite drivers</h2><div id="favlist"></div></section>
+<section id="day" hidden></section>
+<section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
+<section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
+<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>My series</summary><p class="m">Your picks shape the Home page and show first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
+<div id="cat" hidden>
+<h2 id="cname"></h2>
+<div id="sub"></div>
+<nav>
+<button data-v="ladder">Ladder</button><button data-v="stake">What's at stake</button><button data-v="week">Results</button><button data-v="sched2">Schedule</button>
+</nav>
+<section id="ladder"></section>
+<section id="profile" hidden></section>
+<section id="sched2" hidden></section>
+<section id="stake" hidden>
+<p>Final round, 2 races left. Pick a driver to see what their result in Race 1 would mean.</p>
+<label for="who">Driver</label><select id="who"></select>
+<p id="sum"></p><div id="out"></div>
+</section>
+<section id="week" hidden>
+<table id="sched"></table>
+<p class="m" id="note">Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.</p>
+<p id="watch"></p>
+</section>
+</div>
+</main>
+<div id="bar"><button id="goDay"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>Home</span></button><button id="goFav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg><span>Favourites</span></button><button id="goAll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Categories</span></button><button id="goNews"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/></svg><span>News</span></button><button id="goSet"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></button></div>
+<script>
+const first="Jai Tom Ruby Koa Ned Priya Lachie Sam".split(" ");
+const teams=["Redgum Racing","Southern Cross Motorsport","Ironbark Autosport","Coastline Racing"];
+const make=(last,nums,pts)=>last.split(" ").map((l,i)=>({name:first[i]+" "+l,num:nums[i],team:teams[i>>1],pts:pts[i]}));
+const C={
+"Super2":make("Mercer Halloran Castellan Whitford Ashby Rowe Byrne Okafor",[7,21,88,4,35,56,12,93],[1212,1158,1089,951,870,828,762,690]),
+"Carrera Cup":make("Lockhart Devlin Marsh Penrose Vale Cade Ortiz Finch",[2,19,44,77,8,31,63,100],[1104,1092,1050,996,900,813,744,702]),
+"Touring Car Masters":make("Brannigan Kettle Sloane Hargreave Quill Dunstan Meyer Roach",[6,58,65,11,27,40,72,95],[1260,1116,1038,972,918,840,780,660]),
+"V8 SuperUtes":make("Tranter Bellamy Croft Nash Ellery Ford Pike Lowe",[5,14,23,48,51,69,84,99],[1023,1011,987,924,864,810,735,678]),
+"GR Cup":make("Adler Booth Carmody Driscoll Everett Faulkner Gale Hollis",[3,16,29,37,46,55,68,81],[1188,1041,1002,960,885,795,723,645])};
+C["Super2"]=[{num:"55",name:"Nash Morris",team:"Tickford Autosport",pts:1431},{num:"80",name:"Brad Vaughan",team:"Brad Jones Racing",pts:1425},{num:"56",name:"Campbell Logan",team:"Tickford Autosport",pts:1323},{num:"43",name:"Lochie Dalton",team:"Blanchard Racing Team",pts:1272},{num:"5",name:"Reuben Goodall",team:"Tickford Autosport",pts:1272},{num:"54",name:"Bayley Hall",team:"Eggleston Motorsport",pts:1155},{num:"6",name:"Ben Gomersall",team:"Tickford Autosport",pts:1131},{num:"17",name:"Ryan Tomsett",team:"Anderson Motorsport",pts:936},{num:"2",name:"Matt Hillyer",team:"Brad Jones Racing",pts:924},{num:"38",name:"Elliott Cleary",team:"Eggleston Motorsport",pts:870},{num:"36",name:"Cody Burcher",team:"Eggleston Motorsport",pts:855},{num:"88",name:"Bradi Owen",team:"Eggleston Motorsport",pts:852},{num:"33",name:"Bailey Sweeny",team:"Blanchard Racing Team",pts:846},{num:"50",name:"Alice Buckley",team:"Alice Buckley Motorsport",pts:702},{num:"28",name:"Ayrton Hodson",team:"Matt Stone Racing",pts:699},{num:"16",name:"Tommy Smith",team:"Matt Stone Racing",pts:525},{num:"78",name:"Zak Best",team:"Anderson Motorsport",pts:414},{num:"18",name:"Matt Chahda",team:"Matt Chahda Motorsport",pts:372},{num:"26",name:"Aaron Love",team:"Eggleston Motorsport",pts:345},{num:"81",name:"Jordyn Sinni",team:"Matt Chahda Motorsport",pts:210},{num:"34",name:"Lachlan Evennett",team:"GRM",pts:168},{num:"777",name:"Declan Fraser",team:"Matt Stone Racing",pts:162},{num:"57",name:"Jesse Love",team:"Image Racing",pts:159},{num:"021",name:"Brendon Leitch",team:"Team Kiwi Racing",pts:141},{num:"116",name:"Hamish Fitzsimmons",team:"Masterton Motorsport",pts:108},{num:"333",name:"Rossi Johnson",team:"Apogee Motorsport",pts:99},{num:"78",name:"Jonathon Webb",team:"Anderson Motorsport",pts:84},{num:"81",name:"Lincoln Taylor",team:"Matt Chahda Motorsport",pts:51}];
+C["Carrera Cup"]=[{"num":"12","name":"Harri Jones","team":"McElrea Racing","pts":869},{"num":"78","name":"Aaron Love","team":"TekworkX Motorsport","pts":702},{"num":"15","name":"Clay Osborne","team":"TekworkX Motorsport","pts":687},{"num":"2","name":"D. Russell","team":"EMA","pts":678},{"num":"911","name":"G. Wood","team":"EBM","pts":548},{"num":"23","name":"L. Bloxsom","team":"McElrea Racing","pts":518},{"num":"1","name":"D. O'Keeffe","team":"GWR","pts":507},{"num":"53","name":"M. Geoghegan","team":"EMA","pts":492},{"num":"89","name":"T. Bewley","team":"EBM","pts":475},{"num":"999","name":"A. Mouzouris","team":"Sonic Motor Racing Services","pts":440},{"num":"91","name":"J. Santalucia","team":"Wall Racing","pts":416},{"num":"3","name":"J. Thomas","team":"TekworkX Motorsport","pts":330},{"num":"29","name":"A. Sharma","team":"Vast Motorsport","pts":311},{"num":"777","name":"M. Flack","team":"Sonic Motor Racing Services","pts":259},{"num":"24","name":"D. Quimby","team":"McElrea Racing","pts":258},{"num":"18","name":"D. Thomas","team":"TekworkX Motorsport","pts":252},{"num":"66","name":"M. Giltrap","team":"EBM","pts":159},{"num":"79","name":"R. Casha","team":"DNA Autosport","pts":155},{"num":"99","name":"M. Amand","team":"TekworkX Motorsport","pts":140},{"num":"81","name":"T. McLennan","team":"EBM","pts":46},{"num":"8","name":"D. Fiore","team":"MPC","pts":39},{"num":"100","name":"D. Wood","team":"EBM","pts":23}];
+C["V8 SuperUtes"]=[{"num":"15","name":"Adam Marjoram","team":"Sieders Racing Team","pts":683},{"num":"18","name":"Cody Brewczynski","team":"Western Sydney Motorsport","pts":595},{"num":"1","name":"David Sieders","team":"Sieders Racing Team","pts":587},{"num":"64","name":"Craig Woods","team":"Western Sydney Motorsport","pts":554},{"num":"333","name":"Rossi Johnson","team":"Apogee Motorsport","pts":536},{"num":"4","name":"Aaron Borg","team":"Sieders Racing Team","pts":510},{"num":"29","name":"Jack Westbury","team":"Jack Westbury Racing","pts":481},{"num":"33","name":"Sean Evans","team":"Sieders Racing Team","pts":471},{"num":"111","name":"Ruben Dan","team":"Sieders Racing Team","pts":471},{"num":"88","name":"Justin Ruggier","team":"Western Sydney Motorsport","pts":470},{"num":"68","name":"Hudson James","team":"EFS 4x4 Accessories","pts":424},{"num":"7","name":"Cameron Crick","team":"EFS 4x4 Accessories","pts":402},{"num":"55","name":"Michael Sherwell","team":"Michael Sherwell Racing","pts":386},{"num":"41","name":"Adrian Cottrell","team":"Team Forty One","pts":334},{"num":"805","name":"Jensen Engelhardt","team":"AIV Racing","pts":321},{"num":"78","name":"Richard Mork","team":"Uniden / Wheelnutz Garage","pts":295},{"num":"8","name":"Jason Norris","team":"Apogee Motorsport","pts":265},{"num":"22","name":"Jonathon Hanbury","team":"Apogee Motorsport","pts":244},{"num":"49","name":"Chris Formosa","team":"Allgate Motorsport","pts":182},{"num":"7","name":"Grant Johnson","team":"EFS 4x4 Accessories","pts":178},{"num":"31","name":"Brock Stinson","team":"Anytime Finance Racing","pts":168},{"num":"28","name":"Anthony Jewell","team":"Briteforce Racing","pts":153},{"num":"96","name":"Brad Vereker","team":"JWL Racing","pts":140},{"num":"26","name":"Luke Webber","team":"Apogee Motorsport","pts":118},{"num":"21","name":"Jordan Freestone","team":"Greyhound Finance","pts":100},{"num":"3","name":"Michael Clark","team":"Greyhound Finance","pts":88},{"num":"3","name":"Ashton Sieders","team":"Sieders Racing Team","pts":72}];
+C["GR Cup"]=[{"num":"99","name":"Ben Stewart","team":"99 Motorsport","pts":940},{"num":"186","name":"Cooper Barnes","team":"Action Motorsport","pts":932},{"num":"19","name":"Pip Casabene","team":"Walkinshaw Foundation Academy","pts":888},{"num":"31","name":"Brock Stinson","team":"Stinson Family Racing","pts":858},{"num":"18","name":"Lachlan Gibbons","team":"Lachlan Gibbons Motorsport","pts":810},{"num":"155","name":"Zane Rinaldi","team":"JND Racing","pts":790},{"num":"116","name":"Kade Davey","team":"WeetBix/Supercheap Auto","pts":768},{"num":"67","name":"Liam Gerges","team":"Walkinshaw Foundation Academy","pts":744},{"num":"14","name":"Will Thompson","team":"99 Motorsport","pts":686},{"num":"22","name":"Ashton Cattach","team":"Ashton Cattach Racing","pts":676},{"num":"39","name":"Jack Szewczuk","team":"Jack Szewczuk Racing","pts":668},{"num":"36","name":"Isaac Demellweek","team":"BJS Workwear/Hard Yakka","pts":668},{"num":"2","name":"Jenson Teleskivi","team":"ASAP Trading","pts":600},{"num":"49","name":"Anthony Capobianco","team":"Apogee Motorsport","pts":596},{"num":"777","name":"Romeo Nasr","team":"99 Motorsport","pts":592},{"num":"43","name":"Jr-Lung Hay-Bartlem","team":"Apogee Motorsport","pts":578},{"num":"5","name":"Ayce Buckley","team":"Walkinshaw Foundation Academy","pts":520},{"num":"95","name":"William Seal","team":"Seal's Tyre & Auto","pts":518},{"num":"3","name":"Ashton Sieders","team":"Sieders Racing Team","pts":428},{"num":"30","name":"Joshua Marsh","team":"Marsh Height Safety","pts":390},{"num":"65","name":"Hugh Zochling","team":"Hadley Green Investment Group","pts":382},{"num":"23","name":"Kobe McInerney","team":"Jascott Civil","pts":332},{"num":"46","name":"Tommy Roso","team":"JND Racing","pts":328},{"num":"222","name":"Arthur Broughan","team":"99 Motorsport","pts":312},{"num":"71","name":"Craig Thornton","team":"Thornsport","pts":284},{"num":"50","name":"Tim Slade","team":"Toyota Gazoo Racing Australia","pts":190},{"num":"94","name":"Jackson Zammit","team":"TWC Motorsports","pts":186},{"num":"86","name":"Jaxon Evans","team":"Toyota Gazoo Racing Australia","pts":182},{"num":"86","name":"Will Davison","team":"Toyota Gazoo Racing Australia","pts":178},{"num":"77","name":"Jett Leicester","team":"KDL Property Group","pts":164},{"num":"85","name":"Lee Zeltwanger","team":"Toyota Gazoo Racing Australia","pts":154},{"num":"86","name":"Todd Hazelwood","team":"Toyota Gazoo Racing Australia","pts":146},{"num":"84","name":"Harry Bresnehan","team":"Toyota Gazoo Racing Australia","pts":138},{"num":"64","name":"Jordan Roso","team":"JND Racing","pts":136},{"num":"86","name":"Lewis Bates","team":"Toyota Gazoo Racing Australia","pts":128},{"num":"84","name":"Chris Pither","team":"Toyota Gazoo Racing Australia","pts":120},{"num":"69","name":"Charlie Parker","team":"That Patio Guy","pts":104},{"num":"84","name":"Fabian Coulthard","team":"Toyota Gazoo Racing Australia","pts":102}];
+C["Improved Production (Vic)"]=[{"num":"25","name":"L. Grech-Cumbo","team":"Victorian Improved Production","pts":284},{"num":"5","name":"J. Augustine","team":"Victorian Improved Production","pts":217},{"num":"11","name":"D. Timewell","team":"Victorian Improved Production","pts":178},{"num":"242","name":"C. Jensen","team":"Victorian Improved Production","pts":169},{"num":"115","name":"I. McLennan","team":"Victorian Improved Production","pts":162},{"num":"59","name":"A. Butcher","team":"Victorian Improved Production","pts":153},{"num":"128","name":"C. Bohdal","team":"Victorian Improved Production","pts":129},{"num":"1","name":"D. Lillie","team":"Victorian Improved Production","pts":100},{"num":"67","name":"B. Henley","team":"Victorian Improved Production","pts":94},{"num":"46","name":"K. Vereker","team":"Victorian Improved Production","pts":75},{"num":"321","name":"S. Appledore","team":"Victorian Improved Production","pts":70},{"num":"23","name":"R. Saini","team":"Victorian Improved Production","pts":61},{"num":"717","name":"T. Michie","team":"Victorian Improved Production","pts":59},{"num":"64","name":"J. Wolf","team":"Victorian Improved Production","pts":54},{"num":"52","name":"B. Porter","team":"Victorian Improved Production","pts":53},{"num":"2","name":"W. Dekker","team":"Victorian Improved Production","pts":51},{"num":"45","name":"P. Grziwotz","team":"Victorian Improved Production","pts":51},{"num":"169","name":"B. Vereker","team":"Victorian Improved Production","pts":50},{"num":"62","name":"T. Allen","team":"Victorian Improved Production","pts":49},{"num":"111","name":"M. L'Estrange","team":"Victorian Improved Production","pts":46},{"num":"4","name":"R. Lyne","team":"Victorian Improved Production","pts":44},{"num":"327","name":"L. Seelenmeyer","team":"Victorian Improved Production","pts":41},{"num":"42","name":"C. Fleming","team":"Victorian Improved Production","pts":36},{"num":"55","name":"M. Hopp","team":"Victorian Improved Production","pts":36},{"num":"40","name":"N. Elsworthy","team":"Victorian Improved Production","pts":36},{"num":"777","name":"R. Baird","team":"Victorian Improved Production","pts":30},{"num":"42","name":"J. Perkins","team":"Victorian Improved Production","pts":27},{"num":"43","name":"J. Hamilton","team":"Victorian Improved Production","pts":26},{"num":"22","name":"P. Fleming","team":"Victorian Improved Production","pts":20},{"num":"83","name":"C. Caspersz","team":"Victorian Improved Production","pts":16},{"num":"19","name":"W. Twist","team":"Victorian Improved Production","pts":15},{"num":"30","name":"G. Ogle","team":"Victorian Improved Production","pts":12},{"num":"48","name":"B. Wyatt","team":"Victorian Improved Production","pts":10},{"num":"2","name":"L. Fielding","team":"Victorian Improved Production","pts":10},{"num":"24","name":"L. Norton","team":"Victorian Improved Production","pts":8},{"num":"12","name":"B. Coull","team":"Victorian Improved Production","pts":8},{"num":"225","name":"D. Harvey","team":"Victorian Improved Production","pts":5}];
+const R={"Improved Production (Vic)":{src:"Final 2026 Victorian championship points after 9 races, from DriverDB.",final:1,card:"2026 champion: #25 L. Grech-Cumbo"},
+"Super2":{src:"Final 2026 points, from DriverDB.",final:1,card:"2026 champion: #55 Nash Morris"},
+"Carrera Cup":{src:"2026 points after 17 races, from DriverDB.",final:1,card:"2026 champion: #12 Harri Jones"},
+"V8 SuperUtes":{src:"Points after Round 3 of 6, from Wikipedia. Not the final totals. Adam Marjoram won the 2026 title.",card:"2026 champion: #15 Adam Marjoram"},
+"GR Cup":{src:"Points after Round 4 of 5, from Wikipedia. Not the final totals.",card:"Standings after Round 4 (not final)"}};
+C["Improved Production NSW Over 2L"]=[{"num":"","name":"Ben Algie","team":"Nissan","pts":459,"races":[45,50,42,45,50,0,42,50,45,45,45]},{"num":"","name":"Dan Ridley","team":"Holden","pts":456,"races":[42,42,40,42,42,42,38,42,42,42,42]},{"num":"","name":"Joseph Lenthall","team":"BMW","pts":438,"races":[50,0,45,50,45,50,45,0,50,50,50]},{"num":"","name":"Greg Young","team":"Holden","pts":422,"races":[40,40,38,40,38,40,36,40,36,36,38]},{"num":"","name":"Michael Buckley","team":"Mazda","pts":318,"races":[30,34,34,32,34,34,28,0,28,34,30]},{"num":"","name":"David Haines","team":"Holden","pts":298,"races":[0,38,36,38,40,36,32,0,38,0,40]},{"num":"","name":"Steven Engel","team":"Mitsubishi","pts":190,"races":[null,null,null,null,null,38,34,38,40,40,null]},{"num":"","name":"Lachlan Barber","team":"Holden","pts":186,"races":[null,null,null,null,null,32,26,32,32,30,34]},{"num":"","name":"Adam Wiedemann","team":"Subaru","pts":182,"races":[38,null,null,36,36,null,null,null,34,38,null]},{"num":"","name":"Lachlan McBrien","team":"BMW","pts":140,"races":[null,null,null,null,null,45,50,45,null,null,null]},{"num":"","name":"Trevan Spiteri","team":"Mitsubishi","pts":128,"races":[32,45,50,null,null,null,null,null,null,null,null]},{"num":"","name":"Peter Brierley","team":"Holden","pts":114,"races":[0,30,32,null,null,null,null,null,24,28,null]},{"num":"","name":"Shad Hassen","team":"Mazda","pts":102,"races":[null,null,null,null,null,36,30,36,null,null,null]},{"num":"","name":"Luke Petrou","team":"BMW","pts":98,"races":[null,null,null,null,null,null,null,null,30,32,36]},{"num":"","name":"Graeme Shea","team":"Mazda","pts":70,"races":[34,36,0,null,null,null,null,null,null,null,null]},{"num":"","name":"Mayan Reddy","team":"BMW","pts":70,"races":[36,0,null,34,0,null,null,null,null,null,null]},{"num":"","name":"Michael Sallows","team":"Mazda","pts":62,"races":[null,null,null,30,32,null,null,null,null,null,null]},{"num":"","name":"Marco Posa","team":"Mazda","pts":60,"races":[28,32,0,null,null,null,null,null,null,null,null]},{"num":"","name":"Simon Belhumeur","team":"BMW","pts":58,"races":[null,null,null,null,null,null,null,null,26,0,32]},{"num":"","name":"Nicholas Agland","team":"BMW","pts":40,"races":[null,null,null,null,null,0,40,null,null,null,null]},{"num":"","name":"Ben Sheedy","team":"Holden","pts":0,"races":[null,null,null,0,null,null,null,null,null,null,null]},{"num":"","name":"David Vincent","team":"BMW","pts":0,"races":[null,null,null,null,null,null,null,null,null,null,null]}];
+R["Improved Production NSW Over 2L"]={src:"Points after Round 4, 2026, from IPRA NSW.",card:"Standings after Round 4",open:1};
+C["Improved Production NSW Under 2L"]=[{"num":"","name":"Danny Castro Jnr.","team":"Nissan","pts":554,"races":[50,50,50,50,50,50,50,50,50,50,50]},{"num":"","name":"Charlie Viola","team":"Honda","pts":444,"races":[45,45,0,45,45,45,45,45,42,42,45]},{"num":"","name":"Matthew Wildridge","team":"Ford","pts":396,"races":[36,40,42,0,40,40,40,40,40,40,38]},{"num":"","name":"Benjamin Hanrahan","team":"Nissan","pts":338,"races":[38,36,40,null,null,38,36,38,38,38,36]},{"num":"","name":"Robert Berson","team":"Ford","pts":308,"races":[0,34,38,40,38,30,32,0,34,32,30]},{"num":"","name":"Bob Jowett","team":"Honda","pts":210,"races":[null,null,null,42,42,42,42,42,null,null,null]},{"num":"","name":"Allan Reid","team":"Toyota","pts":202,"races":[32,26,36,38,36,34,0,null,null,null,null]},{"num":"","name":"Peter McCallum","team":"Ford","pts":188,"races":[0,30,32,36,34,28,28,null,null,null,null]},{"num":"","name":"Jamie Marshall","team":"Nissan","pts":152,"races":[30,28,28,34,32,null,null,null,null,null,null]},{"num":"","name":"Jeff Hanson","team":"Datsun","pts":140,"races":[0,32,34,null,null,0,null,null,0,34,40]},{"num":"","name":"Mark Larmour","team":"Renault","pts":140,"races":[34,null,null,null,null,0,null,null,36,36,34]},{"num":"","name":"Ryan Jagger","team":"Holden","pts":132,"races":[null,null,null,null,null,null,null,null,45,45,42]},{"num":"","name":"Graham Bohm","team":"Honda","pts":127,"races":[40,42,45,null,null,null,null,null,null,null,null]},{"num":"","name":"Craig Wildridge","team":"Ford","pts":110,"races":[0,null,null,null,null,36,38,36,0,null,null]},{"num":"","name":"Greg Wright","team":"Nissan","pts":90,"races":[null,null,null,null,null,26,30,34,null,null,null]},{"num":"","name":"Travis Campbell","team":"Honda","pts":80,"races":[42,38,null,null,null,null,null,null,null,null,null]},{"num":"","name":"Jonathon Sealy","team":"Honda","pts":66,"races":[null,null,null,null,null,32,34,null,null,null,null]},{"num":"","name":"Stuart Robertson","team":"Nissan","pts":62,"races":[null,null,null,32,30,null,null,null,null,null,null]},{"num":"","name":"Matthew Larmour","team":"Volvo","pts":54,"races":[null,24,30,null,null,null,null,null,null,null,null]},{"num":"","name":"Adam Reid","team":"Toyota","pts":32,"races":[null,null,null,null,null,null,null,null,0,null,32]},{"num":"","name":"Ben Mannix","team":"Nissan","pts":0,"races":[0,null,null,null,null,null,null,null,null,null,null]},{"num":"","name":"Christopher Strode","team":"Ford","pts":0,"races":[0,null,null,null,null,null,null,null,null,null,null]}];
+R["Improved Production NSW Under 2L"]={src:"Points after Round 4, 2026, from IPRA NSW.",card:"Standings after Round 4",open:1};
+C["Supercars"]=[{"num":"88","name":"Broc Feeney","team":"Triple Eight","pts":5388},{"num":"19","name":"Matt Payne","team":"Grove Racing","pts":5345},{"num":"17","name":"Brodie Kostecki","team":"Dick Johnson Racing","pts":5285},{"num":"1","name":"Chaz Mostert","team":"Walkinshaw TWG","pts":5128},{"num":"6","name":"Cam Waters","team":"Tickford Racing","pts":2624},{"num":"26","name":"Kai Allen","team":"Grove Racing","pts":2508},{"num":"888","name":"Will Brown","team":"Triple Eight","pts":2454},{"num":"18","name":"Anton De Pasquale","team":"Team 18","pts":2372},{"num":"2","name":"Ryan Wood","team":"Walkinshaw TWG","pts":2087},{"num":"8","name":"André Heimgartner","team":"Brad Jones Racing","pts":1964},{"num":"4","name":"Jack Le Brocq","team":"Matt Stone Racing","pts":1769},{"num":"31","name":"Jayden Ojeda","team":"PremiAir Racing","pts":1759},{"num":"55","name":"Thomas Randle","team":"Tickford Racing","pts":1751},{"num":"7","name":"James Golding","team":"Blanchard Racing Team","pts":1679},{"num":"99","name":"Cooper Murray","team":"Erebus Motorsport","pts":1455},{"num":"20","name":"David Reynolds","team":"Team 18","pts":1446},{"num":"10","name":"Zach Bates","team":"Matt Stone Racing","pts":1400},{"num":"14","name":"Cameron Hill","team":"Brad Jones Racing","pts":1349},{"num":"38","name":"Rylan Gray","team":"Dick Johnson Racing","pts":1168},{"num":"96","name":"Macauley Jones","team":"Brad Jones Racing","pts":1021},{"num":"3","name":"Aaron Cameron","team":"Blanchard Racing Team","pts":1008},{"num":"9","name":"Jobe Stewart","team":"Erebus Motorsport","pts":904},{"num":"11","name":"Jackson Walls","team":"Triple Eight","pts":877}];
+R["Supercars"]={src:"Final 2026 points from V8 Sleuth, full-season drivers only. The finals format puts the top four well ahead of the rest.",final:1,card:"2026 champion: #88 Broc Feeney"};
+for(const k of Object.keys(C))if(k!=="Supercars"){const v=C[k];delete C[k];C[k]=v}
+delete C["Touring Car Masters"];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cat="Super2",D=C[cat],mine=load("cats",[]);
+const P=[150,138,129,120,111,102,96,90];
+const $=id=>document.getElementById(id);
+let fav=load("fav2",[]);
+const alive=d=>d.pts+300>=D[0].pts;
+const tag=d=>d.num?"#"+d.num+" ":"";
+const ord=n=>n+(["st","nd","rd"][n-1]||"th");
+const key=d=>cat+"|"+d.name;
+const LOOK={"Supercars":["#0b63ce",2],"Improved Production NSW Over 2L":["#0e7c86",0],"Improved Production NSW Under 2L":["#c23a78",0],"Super2":["#c8102e",0],"Carrera Cup":["#d9a400",1],"Touring Car Masters":["#1f7a4d",2],"V8 SuperUtes":["#e8641b",3],"GR Cup":["#7a3fc0",1]};
+function car(c){const [col,k]=LOOK[c]||["#0b63ce",0];
+const body=["M2 22v-6l12-2 8-8h18l9 8 13 2v6z","M2 22v-5l16-4 12-6h12l12 7 8 2v6z","M2 22v-8h20l7-9h15l4 9h14v8z","M2 22V12h26v-1l6-6h13l7 9 8 2v6z"][k];
+return `<svg viewBox="0 0 64 30" width="48" height="23" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="${body}" fill="${col}"/><g fill="currentColor" stroke="var(--card)" stroke-width="1.5"><circle cx="15" cy="22" r="6"/><circle cx="49" cy="22" r="6"/></g></svg>`}
+function ladder(){
+const lead=D[0].pts;
+$("ladder").innerHTML='<table><tr><th></th><th>Driver</th><th class="n">Pts</th><th class="n">Gap</th></tr>'+D.map((d,i)=>{const f=fav.includes(key(d));return `<tr class="${f?"f":""}"><td>${i+1}</td><td><button class="star" data-n="${key(d)}" aria-label="Follow ${d.name}" aria-pressed="${f}">${f?"★":"☆"}</button> <button class="link" data-p="${i}"><b>${tag(d)}${d.name}</b></button><div class="m">${d.team}${R[cat]?(!i&&R[cat].final?" · 2026 champion":""):alive(d)?"":" · out of title race"}</div></td><td class="n">${d.pts}</td><td class="n">${i?"-"+(lead-d.pts):"Leader"}</td></tr>`}).join("")+'</table><p class="m">Tap a star to follow a driver. ${R[cat]?R[cat].src:"Made-up sample data."}</p>';
+const w=D.filter(d=>fav.includes(key(d))).map(d=>tag(d)+d.name);
+$("watch").textContent=""}
+function stake(){
+const i=+$("who").value,d=D[i],r=D[i?0:1],me=`#${d.num} ${d.name}`,them=`#${r.num} ${r.name}`;
+if(!alive(d)){$("sum").textContent=me+" can no longer win the title.";$("out").innerHTML="";return}
+$("sum").textContent=`Compared with ${them}, assuming that driver finishes as high as possible.`;
+$("out").innerHTML=`<table><tr><th>${me} finishes</th><th>Position after Race 1</th></tr>`+P.map((p,k)=>{const g=d.pts+p-(r.pts+P[k?0:1]);return `<tr><td>${ord(k+1)}</td><td>${g>0?`Ahead of ${them} by ${g}`:g<0?`Behind ${them} by ${-g}`:"Level with "+them}</td></tr>`}).join("")+"</table>"}
+const card=c=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: #${l.num} ${l.name}, ${l.team}`;return `<button class="card" data-c="${c}">${car(c)}<b>${c}</b><div class="m">${sub}</div></button>`};
+function page(p){["favs","all","settings","cat","search","day","news"].forEach(x=>$(x).hidden=x!==p);
+[["goDay","day"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
+if(p!=="search")$("q").value="";
+if(p==="favs")favourites();
+if(p==="all")folder();
+if(p==="day")raceDay();
+if(p==="news")news()}
+function favourites(){const out=[];Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(!fav.includes(c+"|"+d.name))return;const n=SCH[c]&&SCH[c][1][0];
+out.push(`<button class="card fv" data-c="${c}" data-i="${i}"><b>★ ${tag(d)}${d.name}</b><div class="m">${c} · ${ord(i+1)}, ${d.pts} points</div><div>${n?`Series' next round: <b>${n[1]}</b>, ${n[0]} 2027`:"2027 dates not added yet"}</div></button>`)}));
+$("favlist").innerHTML=out.length?out.join("")+'<p class="m">Dates are for the series. 2027 entry lists are not loaded, so a driver may not be on the grid.</p>':"<p>No favourite drivers yet. Open a ladder and tap the star beside a name.</p>"}
+const isIP=c=>c.startsWith("Improved Production"),VIC="Improved Production (Vic)",OVER="Improved Production NSW Over 2L",UNDER="Improved Production NSW Under 2L";
+function folder(){const all=Object.keys(C);
+const ipCard=`<button class="card" data-c="${VIC}">${car(VIC)}<b>Improved Production</b><div class="m">Vic and NSW championships</div></button>`,rest=all.filter(c=>!isIP(c)).sort((a,b)=>mine.includes(b)-mine.includes(a)).map(card).join("");$("allcards").innerHTML=mine.some(isIP)?ipCard+rest:rest+ipCard}
+function subTabs(c){const b=(t,o,on)=>`<button data-o="${o}" aria-pressed="${on}">${t}</button>`;
+$("sub").innerHTML=isIP(c)?`<nav>${b("Vic",VIC,c===VIC)}${b("NSW",OVER,c!==VIC)}</nav>`+(c===VIC?"":`<nav>${b("Over 2L",OVER,c===OVER)}${b("Under 2L",UNDER,c===UNDER)}</nav>`):""}
+const S=[["Fri 11:00","Practice",[1,0,3,2,5,4,7,6]],["Fri 15:20","Qualifying",[0,2,1,3,4,6,5,7]],["Sat 12:10","Race 1",null],["Sun 11:30","Race 2, title decider",null]];
+function sched(){$("sched").innerHTML=S.map(([t,n,o],k)=>`<tr><td>${t}</td><td>${n}</td><td class="n"><button data-s="${k}" aria-expanded="false" ${o?"":"disabled"}>${o?"Results":"Pending"}</button></td></tr>`+(o?`<tr id="res${k}" hidden><td colspan="3"><table>${o.map((i,p)=>`<tr><td>${p+1}</td><td>#${D[i].num} ${D[i].name}<div class="m">${D[i].team}</div></td><td class="n">${k<2?"1:12."+(214+p*87+k*5):"+"+P[p]+" pts"}</td></tr>`).join("")}</table></td></tr>`:"")).join("")}
+$("sched").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const r=$("res"+b.dataset.s);r.hidden=!r.hidden;b.setAttribute("aria-expanded",!r.hidden);b.textContent=r.hidden?"Results":"Hide"};
+const nav=document.querySelectorAll("#cat nav button");
+function show(v){nav.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));["ladder","stake","week","sched2","profile"].forEach(x=>$(x).hidden=x!==v)}
+nav.forEach(b=>b.onclick=()=>show(b.dataset.v));
+const REAL=`1,55,Nash Morris,Roadpod Racing,40:21.3735
+2,54,Bayley Hall,Eggleston/Vacationer Caravans,40:23.4487
+3,80,Brad Vaughan,Brad Jones Racing,40:23.7351
+4,2,Matt Hillyer,Brad Jones Racing,40:24.2317
+5,6,Ben Gomersall,Unit Racing,40:24.6749
+6,38,Elliott Cleary,Eggleston Motorsport,40:26.8306
+7,34,Lachlan Evennett,CAMM Racing GRM,40:30.3219
+8,57,Jesse Love,Image Racing,40:32.1379
+9,56,Campbell Logan,Arteva Funding,40:36.4741
+10,50,Alice Buckley,Castrol / Autobarn,40:37.3765
+11,17,Ryan Tomsett,Anderson Motorsport,40:38.4058
+12,5,Reuben Goodall,Tickford Autosport,40:40.9128 (incl. 15s penalty)
+13,88,Bradi Owen,Eggleston Motorsport,40:58.2108
+14,33,Bailey Sweeny,Genesis Equipment Racing,21 laps
+NC,36,Cody Burcher,Eggleston Motorsport,9 laps
+NC,28,Ayrton Hodson,Auto Parts Supply,6 laps
+NC,43,Lochie Dalton,Logitech Racing,No laps`.split("\n").map(r=>r.split(","));
+function fight(i){
+const d=D[i],up=D[i-1],dn=D[i+1],done=!!R[cat],who=x=>tag(x)+x.name;
+const g=x=>Math.abs(x.pts-d.pts);
+const r=!up?dn:!dn?up:g(up)<=g(dn)?up:dn,above=r===up,pos=ord(above?i:i+1);
+if(done)return `<p><b>${R[cat].final?"Season finished in "+ord(i+1):ord(i+1)+" in the loaded standings (not final)"}.</b></p><p>Closest rival: ${who(r)}, ${g(r)?`${g(r)} points ${above?"ahead":"behind"}`:"level on points"}.</p>`;
+let h=`<p><b>${above?`Fighting ${who(r)} for ${pos}`:`Defending ${pos} from ${who(r)}`}</b></p><p>${g(r)} points between them with 2 races left.</p>`;
+if(up)h+=`<p>To move up to ${ord(i)}: ${g(up)<300?`outscore ${who(up)} by ${g(up)+1} points or more.`:"no longer possible."}</p>`;
+if(dn)h+=`<p>To stay ahead of ${who(dn)}: don't lose ${g(dn)} points or more to them.</p>`;
+return h}
+function profile(i){
+const d=D[i],lead=D[0].pts,done=!!R[cat];
+const row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
+let res="";const n=SCH[cat]&&SCH[cat][1][0];
+const next=n?row("Series' next round",n[1]+", "+n[0]+" 2027"):row("2027 dates","Not added yet");
+if(d.races){const nos=[1,2,3,5,6,7,8,9,10,11,12];res=d.races.map((v,k)=>v===null?"":row("Race "+nos[k],v+" pts")).join("")}
+else if(cat==="Super2"){const r=REAL.find(x=>x[2]===d.name);if(r)res=row("Adelaide, Race 2",r[0]==="NC"?"Not classified":ord(+r[0]))}
+$("profile").innerHTML=`<button data-back>‹ Back to ladder</button><h2>${tag(d)}${d.name}</h2><p class="m">${d.team} · ${cat}</p><nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><h2>Championship</h2><table>${row(done&&R[cat].final?"Final position":"Position",ord(i+1))}${row("Points",d.pts)}${row("Gap to leader",i?lead-d.pts:"Leader")}${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}</table><h2>Next race</h2><table>${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}</div>`;
+show("profile")}
+function real(){
+ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);
+$("out").innerHTML='<p><b>Season finished.</b> #55 Nash Morris won the 2026 title by 6 points from #80 Brad Vaughan.</p>';
+$("sched").innerHTML='<tr><td>Sun 29 Nov 13:55<div class="m">BP Adelaide Grand Final</div></td><td>Race 2</td><td class="n"><button data-s="0" aria-expanded="false">Results</button></td></tr><tr id="res0" hidden><td colspan="3"><table>'+REAL.map(([p,n,d,t,x])=>`<tr><td>${p}</td><td>#${n} ${d}<div class="m">${t}</div></td><td class="n m">${x}</td></tr>`).join("")+'</table></td></tr>';
+$("note").textContent="Real Race 2 classification, subject to further technical checks. Other sessions not added yet.";
+}
+const SCH={"Supercars":["Motorsport Australia",[["26–28 Feb", "Sydney Motorsport Park"], ["12–14 Mar", "Symmons Plains"], ["1–4 Apr", "Melbourne"], ["7–9 May", "Christchurch, NZ"], ["14–16 May", "Taupō, NZ"], ["18–20 Jun", "Darwin"], ["9–11 Jul", "Townsville"], ["6–8 Aug", "Perth (Wanneroo)"], ["27–29 Aug", "Sandown 500"], ["17–19 Sep", "The Bend 500"], ["7–10 Oct", "Bathurst 1000"], ["22–24 Oct", "Gold Coast 500"], ["5–7 Nov", "Phillip Island 500"], ["25–28 Nov", "Adelaide Grand Final"]]],"Super2":["Speedcafe",[["26–28 Feb","Sydney Motorsport Park"],["23–25 Apr","Mallala"],["18–20 Jun","Darwin"],["6–8 Aug","Perth (Wanneroo)"],["27–29 Aug","Sandown 500"],["7–10 Oct","Bathurst 1000"],["25–28 Nov","Adelaide Grand Final"]]],
+"Carrera Cup":["Speedcafe",[["1–4 Apr","Albert Park"],["18–20 Jun","Darwin"],["9–11 Jul","Townsville"],["17–19 Sep","The Bend"],["7–10 Oct","Bathurst"],["22–24 Oct","Gold Coast"],["25–28 Nov","Adelaide"]]],
+"GR Cup":["V8 Sleuth, not confirmed",[["26–28 Feb","Sydney Motorsport Park"],["Early Aug","Perth (Wanneroo)"],["Late Aug","Sandown"],["Date to come","Bathurst"],["22–24 Oct","Gold Coast"]]]};
+function upcoming(c){const x=SCH[c];$("sched2").innerHTML=x?`<h2>2027 race weekends</h2><table>${x[1].map(([d,v])=>`<tr><td>${v}</td><td class="n">${d}</td></tr>`).join("")}</table><p class="m">Source: ${x[0]}.</p>`:"<p>2027 dates for this category are not added yet.</p>"}
+function search(){const q=$("q").value.trim().toLowerCase();if(!q){page("day");return}
+const hits=[];Object.keys(C).forEach(c=>{if(c.toLowerCase().includes(q))hits.push(`<button class="card" data-c="${c}"><b>${c}</b><div class="m">Series</div></button>`)});
+Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(d.name.toLowerCase().includes(q)||(d.num&&"#"+d.num===("#"+q.replace("#",""))))hits.push(`<button class="card" data-c="${c}" data-i="${i}"><b>${tag(d)}${d.name}</b><div class="m">${c}</div></button>`)}));
+page("search");$("search").innerHTML=hits.slice(0,30).join("")||"<p>No series or driver found.</p>"}
+$("q").oninput=search;
+$("search").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;open_(b.dataset.c);if(b.dataset.i!==undefined)profile(+b.dataset.i)};
+const ROUNDS=[["20270226", "20270301", "Sydney Motorsport Park", ["Supercars", "Super2", "GR Cup"]], ["20270312", "20270315", "Symmons Plains", ["Supercars"]], ["20270401", "20270405", "Albert Park, Melbourne", ["Supercars", "Carrera Cup"]], ["20270423", "20270426", "Mallala", ["Super2"]], ["20270507", "20270510", "Christchurch, NZ", ["Supercars"]], ["20270514", "20270517", "Taupō, NZ", ["Supercars"]], ["20270618", "20270621", "Darwin", ["Supercars", "Super2", "Carrera Cup"]], ["20270709", "20270712", "Townsville", ["Supercars", "Carrera Cup"]], ["20270806", "20270809", "Perth (Wanneroo)", ["Supercars", "Super2"]], ["20270827", "20270830", "Sandown, Melbourne", ["Supercars", "Super2", "GR Cup"]], ["20270917", "20270920", "The Bend", ["Supercars", "Carrera Cup"]], ["20271007", "20271011", "Bathurst", ["Supercars", "Super2", "Carrera Cup", "GR Cup"]], ["20271022", "20271025", "Gold Coast", ["Supercars", "Carrera Cup", "GR Cup"]], ["20271105", "20271108", "Phillip Island", ["Supercars"]], ["20271125", "20271129", "Adelaide", ["Supercars", "Super2", "Carrera Cup"]]];
+let newsNote="Headlines added by hand on 26 Dec 2026. They do not update by themselves.",NEWS=[["29 Nov 2026", "Broc Feeney wins the 2026 Supercars title", "Auto Action", "https://autoaction.com.au/2026/11/29/broc-feeney-2026-supercars-champion-adelaide-grand-final"], ["2027", "Tickets on sale for the opening four Supercars events", "Supercars", "https://www.supercars.com/news/supercars-news-2027-tickets-go-on-sale-opening-four-events-nz-repco-supercars-championship-season"], ["2027", "Where the 2027 Supercars grid stands after new signings", "Supercars", "https://www.supercars.com/news/supercars-news-2026-grid-drivers-teams-2027-update-contracts-matt-stone-racing-erebus-motorsport-djr"], ["2027", "James Lodge joins Tickford's Super2 squad", "Supercars", "https://www.supercars.com/news/supercars-news-2026-super2-tickford-autosport-james-lodge-2027-announcement-nash-morris-exit-driver-line-up"], ["2027", "Mustang Cup to race at the Tasmania round", "Speedcafe", "https://speedcafe.com/supercars-news-2026-motorcraft-mustang-cup-calendar-confirmed-2027-details-events/"]];
+const when=x=>new Date(+x.slice(0,4),x.slice(4,6)-1,+x.slice(6));
+const span=(a,b)=>{const f=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}),e=when(b);e.setDate(e.getDate()-1);return f(when(a))+" – "+f(e)+" "+a.slice(0,4)};
+const calLink=([a,b,v,x])=>`<a class="cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">+ Add to Google Calendar</a>`;
+function raceDay(){const now=new Date(),picked=Object.keys(C).filter(c=>mine.includes(c));
+if(!picked.length){$("day").innerHTML='<h2>Welcome</h2><p>Choose the series you follow and this page will show your racing.</p><button class="card" data-pick><b>Choose my series ›</b></button>';return}
+const left=ROUNDS.filter(r=>when(r[1])>now&&r[3].some(c=>mine.includes(c))),n=left[0];
+let h="<h2>Your next race weekend</h2>";
+if(n){const days=Math.ceil((when(n[0])-now)/864e5);
+h+=`<div class="card"><b>${n[2]}</b><div>${span(n[0],n[1])}${days>0?` · ${days} day${days>1?"s":""} to go`:" · on now"}</div><div class="m">Your series: ${n[3].filter(c=>mine.includes(c)).join(", ")}</div>${calLink(n)}</div><p class="m">Track session times are not loaded yet.</p>`}
+else h+="<p>No 2027 dates are loaded for your series yet.</p>";
+h+="<h2>My series</h2>"+picked.map(card).join("")+'<button class="link" data-pick>Change my series ›</button>';
+if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><b>${r[2]}</b><div class="m">${span(r[0],r[1])} · ${r[3].filter(c=>mine.includes(c)).join(", ")}</div>${calLink(r)}</div>`).join("");
+$("day").innerHTML=h}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u])=>`<a class="card" style="box-sizing:border-box;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card)" target="_blank" rel="noopener" href="${esc(u)}"><b>${esc(t)}</b><div class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</div></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
+if(location.protocol.startsWith("http"))fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items&&j.items.length){NEWS=j.items;newsNote="Headlines last checked "+new Date(j.updated).toLocaleString("en-AU")+".";if(!$("news").hidden)news()}}).catch(()=>{});
+function open_(c){upcoming(c);cat=c;D=C[c];$("cname").innerHTML=car(c)+(isIP(c)?"Improved Production":c);subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
+if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:0,week:c==="Super2",sched2:!!SCH[c]};
+nav.forEach(b=>b.hidden=!has[b.dataset.v]);nav[0].parentElement.style.display=has.week||has.sched2?"":"none";show("ladder");page("cat")}
+$("allcards").onclick=e=>{const b=e.target.closest("[data-c]");if(b)open_(b.dataset.c)};$("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)open_(o.dataset.o)};$("goAll").onclick=()=>page("all");
+$("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${c}</label>`).join("");
+$("picks").onchange=()=>{mine=[...document.querySelectorAll("#picks input:checked")].map(x=>x.value);save("cats",mine)};
+$("who").onchange=stake;
+$("profile").onclick=e=>{if(e.target.closest("[data-back]"))show("ladder");const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
+$("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){profile(+p.dataset.p);return}const n=e.target.dataset.n;if(!n)return;fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);ladder()};
+$("goDay").onclick=()=>page("day");$("goNews").onclick=()=>page("news");$("day").onclick=e=>{if(e.target.closest("[data-pick]")){page("settings");$("myseries").open=true;return}const b=e.target.closest("[data-c]");if(b)open_(b.dataset.c)};$("goFav").onclick=()=>page("favs");$("favlist").onclick=e=>$("search").onclick(e);$("goSet").onclick=()=>page("settings");
+page("day");
+</script>
+</body></html>
