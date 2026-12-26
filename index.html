@@ -1,64 +1,136 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paddock Pass</title>
-<meta name="claude:search" content="A prototype motorsport race tracker for Australian motorsport fans, with 2026 standings for four support series, sample Touring Car Masters data and the 2027 Supercars calendar. Follow drivers, open driver profiles, read the ladder and view weekend sessions and results.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A prototype motorsport tracker for Australian fans, covering Supercars and its support series plus Improved Production. See a countdown to the next race weekend, read 2026 ladders, open driver pages, star favourite drivers and check 2027 race dates and news.">
+<meta name="theme-color" content="#2c4a7c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap">
 <style>
 /* layout: phone-first single column, tabbed views */
-:root{--bg:#eef0f3;--card:#fff;--fg:#141a24;--mute:#566072;--line:#d5dae2;--accent:#0b63ce;--hi:#ffd23f}
+:root{--bg:#eef0f3;--card:#fff;--fg:#141a24;--mute:#566072;--line:#d5dae2;--accent:#0b63ce;--hi:#ffd23f;--navy:#2c4a7c;--s:var(--navy);--head:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1{margin:0;font-size:28px;font-style:italic}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+h1,h2,.num,.plate,.name{font-family:var(--head)}
+h2{font-size:22px;line-height:1.15;font-weight:700;margin:22px 0 8px}
+section>h2:first-child{margin-top:6px}
 p{margin:6px 0}.m{color:var(--mute);font-size:13px}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px}
+button{cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* header takes the colour of the series being viewed */
+#top{position:sticky;top:0;z-index:5;background:var(--s);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+#top>div{max-width:560px;margin:auto;height:50px;display:flex;align-items:center;padding:0 4px 0 16px}
+#top>div:has(#back:not([hidden])){padding-left:2px}
+#top h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:700;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{width:46px;height:46px;padding:11px;border:0;background:none;color:#fff}
+#top :focus-visible,.band :focus-visible,.hero :focus-visible{outline-color:#fff;outline-offset:-3px}
+.band{background:var(--s);color:#fff;margin:-12px -16px 0;padding:0 16px}
+.band p{margin:0;padding-bottom:8px;font-size:14px}
 nav{display:flex;gap:6px;margin:14px 0}
-button:disabled{opacity:.5}
-button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
 nav button{flex:1}
-nav button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+nav button[aria-pressed=true]{background:var(--s);border-color:var(--s);color:#fff;font-weight:700}
+.band nav{margin:0;gap:0}
+.band nav button{border:0;border-radius:0;background:none;color:#fff;border-bottom:4px solid transparent;padding:8px 4px 4px}
+.band nav button[aria-pressed=true]{border-bottom-color:#fff}
+.band #sub nav{gap:6px;padding-bottom:8px}
+.band #sub button{border:1px solid #ffffff80;border-radius:8px;padding:8px}
+.band #sub button[aria-pressed=true]{background:#fff;color:#141a24}
 table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right}
-tr.f>td{background:var(--hi);color:#141a24}
-tr.f>td .m,tr.f>td .link,tr.f>td .star{color:#141a24}
-tr.f>td:first-child{box-shadow:inset 4px 0 #b07d00}
-.card{display:block;width:100%;text-align:left;margin:8px 0;padding:14px}
-.pick{display:flex;gap:10px;align-items:center;padding:10px 0;margin:0;border-bottom:1px solid var(--line)}
-h2{font-size:19px;margin:8px 0}
-.link{border:0;background:none;padding:0;color:var(--accent);text-align:left}
-#q{box-sizing:border-box;width:100%;margin:10px 0;padding:10px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px}
-main{padding-bottom:90px!important}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#2c4a7c;padding-bottom:env(safe-area-inset-bottom,0px)}
-#bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:8px 0;font-size:11px;color:#ccd8ee}
-#bar button[aria-current=page]{color:#fff;font-weight:700;background:#3d619b}
-.fv{border-left:6px solid var(--hi)}
-a.cal{display:inline-block;margin-top:6px;color:var(--accent)}
-div.card{box-sizing:border-box;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 12px}
-summary{padding:14px 0;font-weight:700;cursor:pointer}
-.star{border:0;background:none;color:var(--accent);font-size:18px;padding:0 4px}
-label{display:block;margin:8px 0 4px}select{width:100%}
-.favbtn{width:100%;margin:4px 0 12px;padding:12px;font-weight:700}
+/* number plate */
+.plate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:32px;border-radius:5px;background:var(--c,var(--s));color:#fff;font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+/* ladder */
+.cols,.row{display:flex;align-items:center}
+.cols{justify-content:space-between;margin:0 -16px;padding:7px 60px 7px 16px;font-size:13px;color:var(--mute)}
+.rows{list-style:none;margin:0 -16px;padding:0;background:var(--card);border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line)}
+.row .open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:62px;padding:7px 0 7px 10px;border:0;border-radius:0;background:none;text-align:left}
+.pos{flex:none;width:28px;text-align:center;font-size:28px;font-weight:700;line-height:1}
+.who{flex:1;min-width:0}
+.name{display:block;font-size:20px;font-weight:700;line-height:1.1}
+.who .m{display:block;line-height:1.25;margin-top:2px}
+.pts{flex:none;text-align:right;line-height:1.1;font-variant-numeric:tabular-nums}
+.pts .num{display:block;font-size:23px;font-weight:700}
+.star{flex:none;width:52px;height:56px;padding:12px;border:0;background:none;color:var(--mute)}
+.star .ic{width:28px;height:28px}
+[aria-pressed=true]>.ic.st{fill:currentColor}
+.star:active .ic{transform:scale(1.25)}
+.f{background:var(--hi)}
+.f .open,.f .m,.f .star{color:#141a24}
+/* cards */
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}
+.card>span:not(.plate,.car){flex:1;min-width:0}
+.card b{display:block}.card .name{margin:0}
+.car{flex:none;display:flex;align-items:center;justify-content:center;width:58px;height:44px;border-radius:7px;background:var(--c);color:#fff}
+.fv{background:var(--hi);border-color:#b07d00}.fv,.fv .m{color:#141a24}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--c);color:#fff;border-radius:5px;padding:3px 8px;font-size:13px;font-weight:600}
+/* home card */
+.hero{background:#1c3157;color:#fff;border-radius:14px;overflow:hidden;margin:4px 0 8px}
+.hero>div{padding:16px}
+.hero h2{font-size:34px;line-height:1.02;margin:4px 0 6px;text-wrap:balance}
+.hero p{margin:0}
+.count{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.count>div:first-child{min-width:0}
+.count .big{flex:none;text-align:center;font-size:14px;line-height:1.1}
+.count .num{display:block;font-size:76px;font-weight:700;line-height:.86;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.hero .chip{border:1px solid #ffffff66}.hero .chips{margin:12px 0 0}
+.hero dl{margin:0;padding:0 16px}
+.hero dl>div{border-top:1px solid #ffffff33;padding:10px 0}
+.hero dt{font-size:13px;color:#cfdaee}.hero dd{margin:2px 0 0}
+.hero dd button{display:flex;align-items:center;gap:10px;width:100%;padding:4px 0;border:0;background:none;color:#fff;text-align:left}
+.hero dd .plate{border:1px solid #ffffff66}
+.hero dd .m{color:#cfdaee}
+.hero .cal{display:block;margin:4px 16px 16px;padding:11px;text-align:center;border-radius:8px;background:#fff;color:#1c3157;font-weight:700;text-decoration:none}
+a.cal{color:var(--accent);display:inline-block;padding:12px 0 11px}
+/* driver */
+.drv{display:flex;align-items:center;gap:14px;padding:6px 0 16px}
+.drv .plate{width:92px;height:68px;font-size:50px;background:#fff;color:var(--s);border-radius:9px}
+.drv h2{margin:0;font-size:32px;line-height:1}
+.drv p{padding:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -16px;background:var(--card);border-bottom:1px solid var(--line);text-align:center}
+.stats div{padding:12px 4px}.stats .num{display:block;font-size:32px;font-weight:700;line-height:1.05}
+.stats div+div{border-left:1px solid var(--line)}
+.favbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0;font-weight:700;min-height:50px}
 .favbtn[aria-pressed=true]{background:var(--hi);color:#141a24;border-color:#b07d00}
-</style>
+.pick{display:flex;gap:12px;align-items:center;min-height:52px;margin:0;border-bottom:1px solid var(--line)}
+.pick input{width:22px;height:22px;flex:none}.pick:last-child{border:0}
+.link{border:0;background:none;padding:0;color:var(--accent);text-align:left}
+#q{width:100%;margin:4px 0 8px;padding:12px;font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:var(--navy);padding-bottom:env(safe-area-inset-bottom,0px)}
+#bar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:0;background:none;padding:8px 0;font-size:12px;color:#dbe4f4}
+#bar button[aria-current=page]{color:#fff;font-weight:700;background:#3d619b}
+#bar :focus-visible{outline-color:#fff;outline-offset:-3px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+summary{padding:14px 0;font-weight:700;cursor:pointer}
+label{display:block;margin:8px 0 4px}select{width:100%}
+@media(min-width:593px){.band,.stats,.rows,.cols{margin-left:0;margin-right:0}.band{border-radius:0 0 10px 10px}}
+@media(prefers-reduced-motion:no-preference){.star .ic{transition:transform .15s}}
+</style></head><body>
+<header id="top"><div>
+<button id="back" aria-label="Back" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+<h1 id="title">Paddock Pass</h1>
+<button id="goFind" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+</div></header>
 <main>
-<h1>Paddock Pass</h1>
-<p class="m">Prototype · not an official app</p>
-<input id="q" type="search" placeholder="Search a series or driver" autocomplete="off" aria-label="Search a series or driver">
-<section id="search" hidden></section>
+<section id="search" hidden><input id="q" type="search" placeholder="Search a series, driver or car number" autocomplete="off" aria-label="Search a series, driver or car number"><div id="hits"></div></section>
 <section id="favs" hidden><h2>Favourite drivers</h2><div id="favlist"></div></section>
 <section id="day" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><h2>All categories</h2><div id="allcards"></div></section>
 <section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>My series</summary><p class="m">Your picks shape the Home page and show first in Categories.</p><div id="picks"></div></details><h2>About the data</h2><p>2026 standings from public sources, added by hand. SuperUtes and GR Cup are not final totals. Nothing updates by itself. Paddock Pass is a prototype and not an official app.</p></section>
+<section id="profile" hidden></section>
 <div id="cat" hidden>
-<h2 id="cname"></h2>
-<div id="sub"></div>
+<div class="band"><p id="cinfo"></p><div id="sub"></div>
 <nav>
 <button data-v="ladder">Ladder</button><button data-v="stake">What's at stake</button><button data-v="week">Results</button><button data-v="sched2">Schedule</button>
-</nav>
+</nav></div>
 <section id="ladder"></section>
-<section id="profile" hidden></section>
 <section id="sched2" hidden></section>
 <section id="stake" hidden>
 <p>Final round, 2 races left. Pick a driver to see what their result in Race 1 would mean.</p>
@@ -72,7 +144,7 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 </section>
 </div>
 </main>
-<div id="bar"><button id="goDay"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>Home</span></button><button id="goFav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg><span>Favourites</span></button><button id="goAll"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Categories</span></button><button id="goNews"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/></svg><span>News</span></button><button id="goSet"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></button></div>
+<div id="bar"><button id="goDay"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></svg><span>Home</span></button><button id="goFav"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg><span>Favourites</span></button><button id="goAll"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Categories</span></button><button id="goNews"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h4"/></svg><span>News</span></button><button id="goSet"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span>Settings</span></button></div>
 <script>
 const first="Jai Tom Ruby Koa Ned Priya Lachie Sam".split(" ");
 const teams=["Redgum Racing","Southern Cross Motorsport","Ironbark Autosport","Coastline Racing"];
@@ -111,41 +183,54 @@ const alive=d=>d.pts+300>=D[0].pts;
 const tag=d=>d.num?"#"+d.num+" ":"";
 const ord=n=>n+(["st","nd","rd"][n-1]||"th");
 const key=d=>cat+"|"+d.name;
-const LOOK={"Supercars":["#0b63ce",2],"Improved Production NSW Over 2L":["#0e7c86",0],"Improved Production NSW Under 2L":["#c23a78",0],"Super2":["#c8102e",0],"Carrera Cup":["#d9a400",1],"Touring Car Masters":["#1f7a4d",2],"V8 SuperUtes":["#e8641b",3],"GR Cup":["#7a3fc0",1]};
-function car(c){const [col,k]=LOOK[c]||["#0b63ce",0];
+/* One colour per series: every one carries white text at 4.5:1 or better. Gold is kept for favourites. */
+const LOOK={"Supercars":["#0b63ce",2],"Super2":["#c8102e",0],"Carrera Cup":["#1f7a4d",1],"V8 SuperUtes":["#b84a0c",3],"GR Cup":["#7a3fc0",1]};
+const look=c=>LOOK[c]||["#0b7078",0],col=c=>look(c)[0];
+const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const toSeries=c=>"series-"+slug(c),toDriver=(c,i)=>"driver-"+slug(c)+"--"+slug(C[c][i].name);
+const STAR='<svg class="ic st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></svg>';
+const plate=(d,c)=>d.num?`<span class="plate" style="--c:${col(c)}">${d.num}</span>`:"";
+const chips=cs=>`<div class="chips">${cs.map(c=>`<span class="chip" style="--c:${col(c)}">${c}</span>`).join("")}</div>`;
+function car(c){const k=look(c)[1];
 const body=["M2 22v-6l12-2 8-8h18l9 8 13 2v6z","M2 22v-5l16-4 12-6h12l12 7 8 2v6z","M2 22v-8h20l7-9h15l4 9h14v8z","M2 22V12h26v-1l6-6h13l7 9 8 2v6z"][k];
-return `<svg viewBox="0 0 64 30" width="48" height="23" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><path d="${body}" fill="${col}"/><g fill="currentColor" stroke="var(--card)" stroke-width="1.5"><circle cx="15" cy="22" r="6"/><circle cx="49" cy="22" r="6"/></g></svg>`}
+return `<span class="car" style="--c:${col(c)}"><svg viewBox="0 0 64 30" width="46" height="22" aria-hidden="true"><path d="${body}" fill="currentColor"/><g fill="currentColor" stroke="${col(c)}" stroke-width="2"><circle cx="15" cy="22" r="6"/><circle cx="49" cy="22" r="6"/></g></svg></span>`}
+function setFav(n){fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);return fav.includes(n)}
 function ladder(){
 const lead=D[0].pts;
-$("ladder").innerHTML='<table><tr><th></th><th>Driver</th><th class="n">Pts</th><th class="n">Gap</th></tr>'+D.map((d,i)=>{const f=fav.includes(key(d));return `<tr class="${f?"f":""}"><td>${i+1}</td><td><button class="star" data-n="${key(d)}" aria-label="Follow ${d.name}" aria-pressed="${f}">${f?"★":"☆"}</button> <button class="link" data-p="${i}"><b>${tag(d)}${d.name}</b></button><div class="m">${d.team}${R[cat]?(!i&&R[cat].final?" · 2026 champion":""):alive(d)?"":" · out of title race"}</div></td><td class="n">${d.pts}</td><td class="n">${i?"-"+(lead-d.pts):"Leader"}</td></tr>`}).join("")+'</table><p class="m">Tap a star to follow a driver. ${R[cat]?R[cat].src:"Made-up sample data."}</p>';
-const w=D.filter(d=>fav.includes(key(d))).map(d=>tag(d)+d.name);
+$("ladder").innerHTML='<div class="cols" aria-hidden="true"><span>Driver</span><span>Points and gap</span></div><ol class="rows">'+D.map((d,i)=>{const f=fav.includes(key(d)),note=R[cat]?(!i&&R[cat].final?"2026 champion":""):alive(d)?"":"Out of title race";
+return `<li class="row${f?" f":""}"><button class="open" data-p="${i}"><span class="num pos">${i+1}</span>${plate(d,cat)}<span class="who"><span class="name">${d.name}</span><span class="m">${d.team}</span>${note?`<span class="m"><strong>${note}</strong></span>`:""}</span><span class="pts"><span class="num">${d.pts}</span><span class="m">${i?(lead-d.pts?"−"+(lead-d.pts):"Level"):"Leader"}</span></span></button><button class="star" data-n="${key(d)}" aria-label="Favourite ${d.name}" aria-pressed="${f}">${STAR}</button></li>`}).join("")+`</ol><p class="m">Tap a driver for their page, or the star to add a favourite. ${R[cat]?R[cat].src:"Made-up sample data."}</p>`;
 $("watch").textContent=""}
 function stake(){
 const i=+$("who").value,d=D[i],r=D[i?0:1],me=`#${d.num} ${d.name}`,them=`#${r.num} ${r.name}`;
 if(!alive(d)){$("sum").textContent=me+" can no longer win the title.";$("out").innerHTML="";return}
 $("sum").textContent=`Compared with ${them}, assuming that driver finishes as high as possible.`;
 $("out").innerHTML=`<table><tr><th>${me} finishes</th><th>Position after Race 1</th></tr>`+P.map((p,k)=>{const g=d.pts+p-(r.pts+P[k?0:1]);return `<tr><td>${ord(k+1)}</td><td>${g>0?`Ahead of ${them} by ${g}`:g<0?`Behind ${them} by ${-g}`:"Level with "+them}</td></tr>`}).join("")+"</table>"}
-const card=c=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: #${l.num} ${l.name}, ${l.team}`;return `<button class="card" data-c="${c}">${car(c)}<b>${c}</b><div class="m">${sub}</div></button>`};
-function page(p){["favs","all","settings","cat","search","day","news"].forEach(x=>$(x).hidden=x!==p);
-[["goDay","day"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
-if(p!=="search")$("q").value="";
+const card=c=>{const l=C[c][0],sub=R[c]?R[c].card:`Sample leader: ${tag(l)}${l.name}, ${l.team}`;return `<button class="card" data-c="${c}">${car(c)}<span><span class="name">${c}</span><span class="m">${sub}</span></span></button>`};
+const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
+function page(p){["favs","all","settings","cat","profile","search","day","news"].forEach(x=>$(x).hidden=x!==p);
+[["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
+const s=p==="cat"||p==="profile";
+document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
+document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
+$("title").textContent=s?(isIP(cat)?"Improved Production":cat):"Paddock Pass";
+$("back").hidden=!(s||p==="search");
 if(p==="favs")favourites();
 if(p==="all")folder();
 if(p==="day")raceDay();
 if(p==="news")news()}
 function favourites(){const out=[];Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(!fav.includes(c+"|"+d.name))return;const n=SCH[c]&&SCH[c][1][0];
-out.push(`<button class="card fv" data-c="${c}" data-i="${i}"><b>★ ${tag(d)}${d.name}</b><div class="m">${c} · ${ord(i+1)}, ${d.pts} points</div><div>${n?`Series' next round: <b>${n[1]}</b>, ${n[0]} 2027`:"2027 dates not added yet"}</div></button>`)}));
+out.push(driverCard(c,i,`<div class="m">${c} · ${ord(i+1)}, ${d.pts} points</div><div class="m">${n?`Series' next round: <b style="display:inline">${n[1]}</b>, ${n[0]} 2027`:"2027 dates not added yet"}</div>`,"fv"))}));
 $("favlist").innerHTML=out.length?out.join("")+'<p class="m">Dates are for the series. 2027 entry lists are not loaded, so a driver may not be on the grid.</p>':"<p>No favourite drivers yet. Open a ladder and tap the star beside a name.</p>"}
 const isIP=c=>c.startsWith("Improved Production"),VIC="Improved Production (Vic)",OVER="Improved Production NSW Over 2L",UNDER="Improved Production NSW Under 2L";
 function folder(){const all=Object.keys(C);
-const ipCard=`<button class="card" data-c="${VIC}">${car(VIC)}<b>Improved Production</b><div class="m">Vic and NSW championships</div></button>`,rest=all.filter(c=>!isIP(c)).sort((a,b)=>mine.includes(b)-mine.includes(a)).map(card).join("");$("allcards").innerHTML=mine.some(isIP)?ipCard+rest:rest+ipCard}
+const ipCard=`<button class="card" data-c="${VIC}">${car(VIC)}<span><span class="name">Improved Production</span><span class="m">Vic and NSW championships</span></span></button>`,rest=all.filter(c=>!isIP(c)).sort((a,b)=>mine.includes(b)-mine.includes(a)).map(card).join("");$("allcards").innerHTML=mine.some(isIP)?ipCard+rest:rest+ipCard}
 function subTabs(c){const b=(t,o,on)=>`<button data-o="${o}" aria-pressed="${on}">${t}</button>`;
 $("sub").innerHTML=isIP(c)?`<nav>${b("Vic",VIC,c===VIC)}${b("NSW",OVER,c!==VIC)}</nav>`+(c===VIC?"":`<nav>${b("Over 2L",OVER,c===OVER)}${b("Under 2L",UNDER,c===UNDER)}</nav>`):""}
 const S=[["Fri 11:00","Practice",[1,0,3,2,5,4,7,6]],["Fri 15:20","Qualifying",[0,2,1,3,4,6,5,7]],["Sat 12:10","Race 1",null],["Sun 11:30","Race 2, title decider",null]];
 function sched(){$("sched").innerHTML=S.map(([t,n,o],k)=>`<tr><td>${t}</td><td>${n}</td><td class="n"><button data-s="${k}" aria-expanded="false" ${o?"":"disabled"}>${o?"Results":"Pending"}</button></td></tr>`+(o?`<tr id="res${k}" hidden><td colspan="3"><table>${o.map((i,p)=>`<tr><td>${p+1}</td><td>#${D[i].num} ${D[i].name}<div class="m">${D[i].team}</div></td><td class="n">${k<2?"1:12."+(214+p*87+k*5):"+"+P[p]+" pts"}</td></tr>`).join("")}</table></td></tr>`:"")).join("")}
 $("sched").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const r=$("res"+b.dataset.s);r.hidden=!r.hidden;b.setAttribute("aria-expanded",!r.hidden);b.textContent=r.hidden?"Results":"Hide"};
-const nav=document.querySelectorAll("#cat nav button");
-function show(v){nav.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));["ladder","stake","week","sched2","profile"].forEach(x=>$(x).hidden=x!==v)}
+const nav=document.querySelectorAll(".band nav button");
+function show(v){nav.forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));["ladder","stake","week","sched2"].forEach(x=>$(x).hidden=x!==v)}
 nav.forEach(b=>b.onclick=()=>show(b.dataset.v));
 const REAL=`1,55,Nash Morris,Roadpod Racing,40:21.3735
 2,54,Bayley Hall,Eggleston/Vacationer Caravans,40:23.4487
@@ -173,7 +258,8 @@ let h=`<p><b>${above?`Fighting ${who(r)} for ${pos}`:`Defending ${pos} from ${wh
 if(up)h+=`<p>To move up to ${ord(i)}: ${g(up)<300?`outscore ${who(up)} by ${g(up)+1} points or more.`:"no longer possible."}</p>`;
 if(dn)h+=`<p>To stay ahead of ${who(dn)}: don't lose ${g(dn)} points or more to them.</p>`;
 return h}
-function favBtn(d){const f=fav.includes(key(d));return `<button class="favbtn" data-fav="${key(d)}" aria-pressed="${f}">${f?"★ In favourites":"☆ Add to favourites"}</button>`}
+const favText=f=>STAR+(f?"In favourites":"Add to favourites");
+function favBtn(d){const f=fav.includes(key(d));return `<button class="favbtn" data-fav="${key(d)}" aria-pressed="${f}">${favText(f)}</button>`}
 function profile(i){
 const d=D[i],lead=D[0].pts,done=!!R[cat];
 const row=(a,b)=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`;
@@ -181,8 +267,11 @@ let res="";const n=SCH[cat]&&SCH[cat][1][0];
 const next=n?row("Series' next round",n[1]+", "+n[0]+" 2027"):row("2027 dates","Not added yet");
 if(d.races){const nos=[1,2,3,5,6,7,8,9,10,11,12];res=d.races.map((v,k)=>v===null?"":row("Race "+nos[k],v+" pts")).join("")}
 else if(cat==="Super2"){const r=REAL.find(x=>x[2]===d.name);if(r)res=row("Adelaide, Race 2",r[0]==="NC"?"Not classified":ord(+r[0]))}
-$("profile").innerHTML=`<button data-back>‹ Back to ladder</button><h2>${tag(d)}${d.name}</h2><p class="m">${d.team} · ${cat}</p>${favBtn(d)}<nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><h2>Championship</h2><table>${row(done&&R[cat].final?"Final position":"Position",ord(i+1))}${row("Points",d.pts)}${row("Gap to leader",i?lead-d.pts:"Leader")}${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}</table><h2>Next race</h2><table>${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}</div>`;
-show("profile")}
+const fin=done&&R[cat].final;
+$("profile").innerHTML=`<div class="band"><div class="drv">${d.num?`<span class="plate">${d.num}</span>`:""}<div><h2>${d.name}</h2><p>${d.team}</p>${isIP(cat)?`<p>${cat.replace("Improved Production","").replace(/[()]/g,"").trim()}</p>`:""}</div></div></div>
+<div class="stats"><div><span class="num">${ord(i+1)}</span><span class="m">${fin?"Final 2026 position":"2026 position so far"}</span></div><div><span class="num">${d.pts}</span><span class="m">Points</span></div><div><span class="num">${i?(lead-d.pts?"−"+(lead-d.pts):"Level"):"–"}</span><span class="m">${i?"To the leader":fin?"2026 champion":"Leader"}</span></div></div>
+${favBtn(d)}<nav><button data-t="0" aria-pressed="true">Overview</button><button data-t="1" aria-pressed="false">What's at stake</button></nav><div id="t1" hidden>${fight(i)}</div><div id="t0"><table>${i?row("Gap to "+D[i-1].name,D[i-1].pts-d.pts+" pts"):""}${done?"":row("Title chance",alive(d)?"Still in it":"Out")}${next}</table>${res?`<h2>2026 results</h2><table>${res}</table>`:""}<p class="m">${R[cat]?R[cat].src:""}</p></div>`;
+page("profile")}
 function real(){
 ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);
 $("out").innerHTML='<p><b>Season finished.</b> #55 Nash Morris won the 2026 title by 6 points from #80 Brad Vaughan.</p>';
@@ -193,40 +282,67 @@ const SCH={"Supercars":["Motorsport Australia",[["26–28 Feb", "Sydney Motorspo
 "Carrera Cup":["Speedcafe",[["1–4 Apr","Albert Park"],["18–20 Jun","Darwin"],["9–11 Jul","Townsville"],["17–19 Sep","The Bend"],["7–10 Oct","Bathurst"],["22–24 Oct","Gold Coast"],["25–28 Nov","Adelaide"]]],
 "GR Cup":["V8 Sleuth, not confirmed",[["26–28 Feb","Sydney Motorsport Park"],["Early Aug","Perth (Wanneroo)"],["Late Aug","Sandown"],["Date to come","Bathurst"],["22–24 Oct","Gold Coast"]]]};
 function upcoming(c){const x=SCH[c];$("sched2").innerHTML=x?`<h2>2027 race weekends</h2><table>${x[1].map(([d,v])=>`<tr><td>${v}</td><td class="n">${d}</td></tr>`).join("")}</table><p class="m">Source: ${x[0]}.</p>`:"<p>2027 dates for this category are not added yet.</p>"}
-function search(){const q=$("q").value.trim().toLowerCase();if(!q){page("day");return}
-const hits=[];Object.keys(C).forEach(c=>{if(c.toLowerCase().includes(q))hits.push(`<button class="card" data-c="${c}"><b>${c}</b><div class="m">Series</div></button>`)});
-Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(d.name.toLowerCase().includes(q)||(d.num&&"#"+d.num===("#"+q.replace("#",""))))hits.push(`<button class="card" data-c="${c}" data-i="${i}"><b>${tag(d)}${d.name}</b><div class="m">${c}</div></button>`)}));
-page("search");$("search").innerHTML=hits.slice(0,30).join("")||"<p>No series or driver found.</p>"}
+function search(){const q=$("q").value.trim().toLowerCase();if(!q){$("hits").innerHTML='<p class="m">Type a series, a driver\'s name or a car number.</p>';return}
+const hits=[];Object.keys(C).forEach(c=>{if(c.toLowerCase().includes(q))hits.push(card(c))});
+Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(d.name.toLowerCase().includes(q)||(d.num&&d.num===q.replace("#","")))hits.push(driverCard(c,i,`<span class="m">${c}</span>`))}));
+$("hits").innerHTML=hits.slice(0,30).join("")||"<p>No series or driver found.</p>"}
 $("q").oninput=search;
-$("search").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;open_(b.dataset.c);if(b.dataset.i!==undefined)profile(+b.dataset.i)};
+const openHit=e=>{const b=e.target.closest("[data-c]");if(b)go(b.dataset.i===undefined?toSeries(b.dataset.c):toDriver(b.dataset.c,+b.dataset.i))};
+$("search").onclick=openHit;
 const ROUNDS=[["20270226", "20270301", "Sydney Motorsport Park", ["Supercars", "Super2", "GR Cup"]], ["20270312", "20270315", "Symmons Plains", ["Supercars"]], ["20270401", "20270405", "Albert Park, Melbourne", ["Supercars", "Carrera Cup"]], ["20270423", "20270426", "Mallala", ["Super2"]], ["20270507", "20270510", "Christchurch, NZ", ["Supercars"]], ["20270514", "20270517", "Taupō, NZ", ["Supercars"]], ["20270618", "20270621", "Darwin", ["Supercars", "Super2", "Carrera Cup"]], ["20270709", "20270712", "Townsville", ["Supercars", "Carrera Cup"]], ["20270806", "20270809", "Perth (Wanneroo)", ["Supercars", "Super2"]], ["20270827", "20270830", "Sandown, Melbourne", ["Supercars", "Super2", "GR Cup"]], ["20270917", "20270920", "The Bend", ["Supercars", "Carrera Cup"]], ["20271007", "20271011", "Bathurst", ["Supercars", "Super2", "Carrera Cup", "GR Cup"]], ["20271022", "20271025", "Gold Coast", ["Supercars", "Carrera Cup", "GR Cup"]], ["20271105", "20271108", "Phillip Island", ["Supercars"]], ["20271125", "20271129", "Adelaide", ["Supercars", "Super2", "Carrera Cup"]]];
 let newsNote="Headlines added by hand on 26 Dec 2026. They do not update by themselves.",NEWS=[["29 Nov 2026", "Broc Feeney wins the 2026 Supercars title", "Auto Action", "https://autoaction.com.au/2026/11/29/broc-feeney-2026-supercars-champion-adelaide-grand-final"], ["2027", "Tickets on sale for the opening four Supercars events", "Supercars", "https://www.supercars.com/news/supercars-news-2027-tickets-go-on-sale-opening-four-events-nz-repco-supercars-championship-season"], ["2027", "Where the 2027 Supercars grid stands after new signings", "Supercars", "https://www.supercars.com/news/supercars-news-2026-grid-drivers-teams-2027-update-contracts-matt-stone-racing-erebus-motorsport-djr"], ["2027", "James Lodge joins Tickford's Super2 squad", "Supercars", "https://www.supercars.com/news/supercars-news-2026-super2-tickford-autosport-james-lodge-2027-announcement-nash-morris-exit-driver-line-up"], ["2027", "Mustang Cup to race at the Tasmania round", "Speedcafe", "https://speedcafe.com/supercars-news-2026-motorcraft-mustang-cup-calendar-confirmed-2027-details-events/"]];
 const when=x=>new Date(+x.slice(0,4),x.slice(4,6)-1,+x.slice(6));
 const span=(a,b)=>{const f=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}),e=when(b);e.setDate(e.getDate()-1);return f(when(a))+" – "+f(e)+" "+a.slice(0,4)};
 const calLink=([a,b,v,x])=>`<a class="cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">+ Add to Google Calendar</a>`;
-function raceDay(){const now=new Date(),picked=Object.keys(C).filter(c=>mine.includes(c));
-if(!picked.length){$("day").innerHTML='<h2>Welcome</h2><p>Choose the series you follow and this page will show your racing.</p><button class="card" data-pick><b>Choose my series ›</b></button>';return}
-const left=ROUNDS.filter(r=>when(r[1])>now&&r[3].some(c=>mine.includes(c))),n=left[0];
-let h="<h2>Your next race weekend</h2>";
-if(n){const days=Math.ceil((when(n[0])-now)/864e5);
-h+=`<div class="card"><b>${n[2]}</b><div>${span(n[0],n[1])}${days>0?` · ${days} day${days>1?"s":""} to go`:" · on now"}</div><div class="m">Your series: ${n[3].filter(c=>mine.includes(c)).join(", ")}</div>${calLink(n)}</div><p class="m">Track session times are not loaded yet.</p>`}
+function raceDay(){const now=new Date(),picked=Object.keys(C).filter(c=>mine.includes(c)),any=!picked.length;
+const seen=r=>any?r[3]:r[3].filter(c=>mine.includes(c));
+const left=ROUNDS.filter(r=>when(r[1])>now&&seen(r).length),n=left[0];
+let h="";
+if(n){const days=Math.ceil((when(n[0])-now)/864e5),mates=[];
+n[3].forEach(c=>C[c].forEach((d,i)=>{if(fav.includes(c+"|"+d.name))mates.push([c,i,d])}));
+h+=`<div class="hero"><div><div class="count"><div><p>${any?"Next race weekend":"Your next race weekend"}</p><h2>${n[2]}</h2><p>${span(n[0],n[1])}</p></div><div class="big">${days>0?`<span class="num">${days}</span>day${days>1?"s":""} to go`:'<span class="num" style="font-size:44px">On now</span>'}</div></div>${chips(seen(n))}</div>
+<dl><div><dt>${mates.length>1?"Your drivers":"Your driver"}</dt><dd>${mates.length?mates.slice(0,3).map(([c,i,d])=>`<button data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${c} · ${ord(i+1)} in 2026${R[c].final?"":" so far"}</span></span></button>`).join("")+(mates.length>3?`<button data-favs>See all ${mates.length} favourites ›</button>`:"")+'<span class="m">2027 entry lists are not loaded yet.</span>':'<button data-star>Star a driver to see them here ›</button>'}</dd></div>
+<div><dt>First session</dt><dd>Time not added yet</dd></div></dl>${calLink(n)}</div>`}
 else h+="<p>No 2027 dates are loaded for your series yet.</p>";
-h+="<h2>My series</h2>"+picked.map(card).join("")+'<button class="link" data-pick>Change my series ›</button>';
-if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><b>${r[2]}</b><div class="m">${span(r[0],r[1])} · ${r[3].filter(c=>mine.includes(c)).join(", ")}</div>${calLink(r)}</div>`).join("");
+h+=any?'<button class="card" data-pick><span><span class="name">Choose your series ›</span><span class="m">Home will then show only the racing you follow.</span></span></button>':"<h2>My series</h2>"+picked.map(card).join("")+'<button class="link" data-pick>Change my series ›</button>';
+if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(seen(r))}${calLink(r)}</span></div>`).join("");
 $("day").innerHTML=h}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u])=>`<a class="card" style="box-sizing:border-box;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card)" target="_blank" rel="noopener" href="${esc(u)}"><b>${esc(t)}</b><div class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</div></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
+function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u])=>`<a class="card" target="_blank" rel="noopener" href="${esc(u)}"><span><b>${esc(t)}</b><span class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</span></span></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
 if(location.protocol.startsWith("http"))fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items&&j.items.length){NEWS=j.items;newsNote="Headlines last checked "+new Date(j.updated).toLocaleString("en-AU")+".";if(!$("news").hidden)news()}}).catch(()=>{});
-function open_(c){upcoming(c);cat=c;D=C[c];$("cname").innerHTML=car(c)+(isIP(c)?"Improved Production":c);subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
+function open_(c){upcoming(c);cat=c;D=C[c];$("cinfo").textContent=R[c]?R[c].card:"";subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
 if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:0,week:c==="Super2",sched2:!!SCH[c]};
-nav.forEach(b=>b.hidden=!has[b.dataset.v]);nav[0].parentElement.style.display=has.week||has.sched2?"":"none";show("ladder");page("cat")}
-$("allcards").onclick=e=>{const b=e.target.closest("[data-c]");if(b)open_(b.dataset.c)};$("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)open_(o.dataset.o)};$("goAll").onclick=()=>page("all");
-$("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${c}</label>`).join("");
+nav.forEach(b=>b.hidden=!has[b.dataset.v]);nav[0].parentElement.hidden=!(has.week||has.sched2);show("ladder");page("cat")}
+$("allcards").onclick=$("favlist").onclick=openHit;
+$("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)go(toSeries(o.dataset.o))};
+$("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${car(c)}<span>${c}</span></label>`).join("");
 $("picks").onchange=()=>{mine=[...document.querySelectorAll("#picks input:checked")].map(x=>x.value);save("cats",mine)};
 $("who").onchange=stake;
-$("profile").onclick=e=>{if(e.target.closest("[data-back]"))show("ladder");const s=e.target.closest("[data-fav]");if(s){const n=s.dataset.fav;fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);const f=fav.includes(n);s.setAttribute("aria-pressed",f);s.textContent=f?"★ In favourites":"☆ Add to favourites";ladder()}const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
-$("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){profile(+p.dataset.p);return}const n=e.target.dataset.n;if(!n)return;fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];save("fav2",fav);ladder()};
-$("goDay").onclick=()=>page("day");$("goNews").onclick=()=>page("news");$("day").onclick=e=>{if(e.target.closest("[data-pick]")){page("settings");$("myseries").open=true;return}const b=e.target.closest("[data-c]");if(b)open_(b.dataset.c)};$("goFav").onclick=()=>page("favs");$("favlist").onclick=e=>$("search").onclick(e);$("goSet").onclick=()=>page("settings");
-page("day");
+$("profile").onclick=e=>{const s=e.target.closest("[data-fav]");if(s){const f=setFav(s.dataset.fav);s.setAttribute("aria-pressed",f);s.innerHTML=favText(f)}
+const t=e.target.closest("[data-t]");if(t)[0,1].forEach(k=>{$("t"+k).hidden=k!=t.dataset.t;$("profile").querySelector(`[data-t="${k}"]`).setAttribute("aria-pressed",k==t.dataset.t)})};
+$("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){go(toDriver(cat,+p.dataset.p));return}
+const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}};
+$("day").onclick=e=>{const t=e.target;if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))go(mine.length===1?toSeries(mine[0]):"categories");else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
+
+/* Every page has its own #name, so the phone's back button and shared links work.
+   trail mirrors the browser history, so the header arrow can step back or, on a shared link, go up a level. */
+const PAGES={home:"day",favourites:"favs",categories:"all","latest-news":"news","my-settings":"settings",find:"search"};
+const here=()=>location.hash.slice(1)||"home",spot={};
+let trail=[here()],forward=false;
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+function go(h){if(h===here()){scrollTo(0,0);return}forward=true;location.hash=h}
+function route(){const h=here(),d=h.match(/^driver-(.+?)--(.+)$/),c=Object.keys(C).find(c=>d?slug(c)===d[1]:toSeries(c)===h);
+if(d&&c){open_(c);const i=D.findIndex(x=>slug(x.name)===d[2]);if(i>=0)profile(i)}
+else if(c)open_(c);
+else{page(PAGES[h]||"day");if(h==="find"){search();if(forward)$("q").focus()}}}
+addEventListener("scroll",()=>{spot[trail[trail.length-1]]=scrollY},{passive:true});
+addEventListener("hashchange",()=>{const h=here(),was=forward;
+if(!was&&trail[trail.length-2]===h)trail.pop();else trail.push(h);
+const y=was?0:spot[h]||0;route();forward=false;scrollTo(0,y)});
+$("back").onclick=()=>{const h=here(),up=h.startsWith("driver-")?toSeries(cat):h.startsWith("series-")?"categories":"home";
+if(trail.length<2){go(up);return}history.back();setTimeout(()=>{if(here()===h)go(up)},400)};
+[["goDay","home"],["goFav","favourites"],["goAll","categories"],["goNews","latest-news"],["goSet","my-settings"]].forEach(([b,h])=>$(b).onclick=()=>go(h));
+$("goFind").onclick=()=>{if(here()!=="find")$("q").value="";go("find")};
+route();
 </script>
 </body></html>
