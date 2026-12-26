@@ -89,6 +89,12 @@ td.n,th.n{text-align:right}
 .hero dd .m{color:#cfdaee}
 .hero .cal{display:block;margin:4px 16px 16px;padding:11px;text-align:center;border-radius:8px;background:#fff;color:#1c3157;font-weight:700;text-decoration:none}
 a.cal{color:var(--accent);display:inline-block;padding:12px 0 11px}
+/* key points before a race */
+.key{display:block;padding:14px}.key .top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.key .name{font-size:22px}.key p{margin:0;font-size:16px}.key .m{display:block}
+.key p+p{margin-top:6px}
+#keys h2{font-size:28px;margin:12px 0 2px}
+.card.go{justify-content:center;font-weight:700;color:var(--accent)}
 /* round results */
 .tabs{display:flex;overflow-x:auto;margin:0 -16px;padding:0 12px;scrollbar-width:none}
 .tabs button{flex:none!important;padding:8px 12px 4px!important}
@@ -147,7 +153,7 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 </nav></div>
 <section id="ladder"></section>
 <section id="sched2" hidden></section>
-<section id="stake" hidden>
+<section id="stake" hidden><div id="keys"></div>
 <p>Final round, 2 races left. Pick a driver to see what their result in Race 1 would mean.</p>
 <label for="who">Driver</label><select id="who"></select>
 <p id="sum"></p><div id="out"></div>
@@ -190,6 +196,56 @@ for(const k of Object.keys(C))if(k!=="Supercars"){const v=C[k];delete C[k];C[k]=
 delete C["Touring Car Masters"];
 /* Optional full session results, one entry per series, supplied by a separate file. The public app has none yet. */
 const RES=window.RES||{};
+/* What's at stake: the championship as it stood before race k, and the two things worth knowing.
+   Uses only what was known then: earlier results, qualifying and the points scale. */
+function before(c,n,k){const x=RES[c],st=x.stake,id=(n,k)=>n+" Race "+k;
+const val=(n,k,p)=>(st.scale[st.fmt[n-1]][p-1]||0)*(st.half.includes(id(n,k))?.5:1);
+const got=(q,n,k)=>{const p=+(x.grid[q]||{})[id(n,k)];return p?val(n,k,p):0};
+const ss=x.rounds[n-1][3],ql=(ss.find(s=>s[0]==="Qualifying")||[0,[]])[1].filter(r=>!r[5]);
+/* drivers missing this round still hold their championship place, but cannot score */
+const field=[...ql.map(r=>r[1]),...x.standings.map(r=>r[0]).filter(q=>!ql.some(r=>r[1]===q))];
+let ds=field.map((num,i)=>{let pts=0,wk=0;for(let a=1;a<=n;a++)for(let b=1;b<=(a<n?st.races[a-1]:k-1);b++){const g=got(num,a,b);pts+=g;if(a===n)wk+=g}return{num,name:x.who[num],pts,wk,q:i+1,start:0,here:i<ql.length}}).filter(d=>d.here||d.pts);
+const on=ds.filter(d=>d.here);
+/* the regulations: race 1 on qualifying, race 3 on points from races 1 and 2; race 2 uses second-best laps, which we do not have */
+if(k===1)on.forEach(d=>d.start=d.q);if(k===3)[...on].sort((a,b)=>b.wk-a.wk||a.q-b.q).forEach((d,i)=>d.start=i+1);
+ds.sort((a,b)=>b.pts-a.pts).forEach((d,i)=>d.pos=i+1);
+const w=p=>st.scale[st.fmt[n-1]][p-1]||0;
+let left=0;for(let a=n;a<=st.races.length;a++)for(let b=a===n?k+1:1;b<=st.races[a-1];b++)left+=st.scale[st.fmt[a-1]][0];
+if(k!==2)[...ds].map(d=>[d,d.pts+(d.start?w(d.start):0)]).sort((a,b)=>b[1]-a[1]).forEach(([d],i)=>d.then=i+1);
+return{ds,w,left,first:!ds.some(d=>d.pts)}}
+/* every point worth making about one driver, best first: [weight, headline, detail] */
+function points(d,{ds,w,left,first}){const out=[],L=ds[0],n=d.start,at=i=>ds[i-1];
+if(first){if(n)out.push([n<=3?60-n:20-n,`Starts ${ord(n)}`,n===1?`A win is worth ${w(1)} points, ${w(1)-w(2)} more than second.`:`Everyone starts the season on zero. Finishing there would score ${w(n)} points.`]);return out}
+const done=L.pts-at(2).pts>left+w(1);
+if(done&&d===L)return[[5,"Already the champion",`${d.name} leads by ${L.pts-at(2).pts} with ${left+w(1)} points still on offer.`]];
+if(!done&&d===L){const need=left+1-(L.pts-at(2).pts),near=ds.filter(r=>r!==L&&L.pts+w(1)-r.pts-w(2)<=left);
+if(L.pts+w(1)-at(2).pts>left)out.push([100,"Can win the title in this race",need<=0?`Leads ${at(2).name} by ${L.pts-at(2).pts}. Losing ${-need?"no more than "+-need+" points":"no points"} to ${at(2).name} is enough${near.length>1?", if no other rival closes in":""}.`:`Leads ${at(2).name} by ${L.pts-at(2).pts}. Outscoring ${at(2).name} by ${need} or more would do it.`])}
+if(n&&d.then<d.pos){const o=ds.filter(r=>r.pos<d.pos&&r.here&&r.then>d.then).sort((a,b)=>a.pos-b.pos)[0];
+if(o)out.push([(d.then===1?95:80-d.then*5)+Math.min(9,d.pos-d.then),`Could move up to ${ord(d.then)}`,`Starts ${ord(n)}, with ${o.name} ${ord(o.start)}. If everyone finishes where they start, ${d.name} goes from ${ord(d.pos)} to ${ord(d.then)} in the championship, ahead of ${o.name}.`])}
+if(n&&d.then>d.pos){const o=ds.filter(r=>r.pos>d.pos&&r.here&&r.then<d.then).sort((a,b)=>a.then-b.then)[0];
+if(o)out.push([78-d.pos*5,`At risk of losing ${ord(d.pos)}`,`Starts ${ord(n)}, with ${o.name} ${ord(o.start)}. If everyone finishes where they start, ${o.name} moves ahead in the championship.`])}
+const up=at(d.pos-1),dn=at(d.pos+1);
+if(up&&!up.here){const g=up.pts-d.pts;let p=0;while(p<ds.length&&w(p+2)>g)p++;out.push([40-d.pos*2-g/10,`${g} point${g===1?"":"s"} behind ${up.name}`,`${up.name} isn't racing this round. ${w(1)>g?`Finishing ${ord(p+1)}${p?" or better":""} takes ${ord(up.pos)} in the championship.`:"A win isn't enough to catch up in this race."}`])}
+else if(up){const g=up.pts-d.pts;let p=2;while(p<=ds.length&&d.pts+w(1)<=up.pts+w(p))p++;
+const can=p<=ds.length;
+out.push([(can?50:15)-d.pos*2-g/10,g?`${g} point${g===1?"":"s"} behind ${up.name}`:`Level with ${up.name}`,(n?`Starts ${ord(n)}, with ${up.name} ${ord(up.start)}. `:"")+(can?`A win takes ${ord(up.pos)} in the championship if ${up.name} finishes ${ord(p)} or lower.`:`Even a win can't take ${ord(up.pos)} in this race, unless ${up.name} fails to finish.`)])}
+else if(dn){const g=d.pts-dn.pts;out.push([45-g/10,`Leads the championship by ${g}`,(n?`Starts ${ord(n)}, with ${dn.name} ${ord(dn.start)}. `:"")+(g>=w(1)?`${dn.name} can't take the lead in this race.`:`A win is worth ${w(1)} points, so ${dn.name} can still take the lead.`)])}
+if(up&&up.here&&up.pts-d.pts>w(1))out[out.length-1][2]=(n?`Starts ${ord(n)}. `:"")+`${up.name} can't be caught in this race. ${dn?`${dn.name} is ${d.pts-dn.pts} points behind.`:""}`;
+return out.sort((a,b)=>b[0]-a[0])}
+function twoKeys(c,b){const mine2=b.ds.filter(d=>d.here&&fav.includes(c+"|"+d.name)).map(d=>[d,points(d,b)[0],1]).filter(x=>x[1]).sort((a,z)=>z[1][0]-a[1][0]);
+const all=b.ds.filter(d=>d.here).map(d=>[d,points(d,b)[0],0]).filter(x=>x[1]).sort((a,z)=>z[1][0]-a[1][0]),pick=mine2.slice(0,2);
+/* skip a driver already named, so the two points tell two stories */
+for(const pass of [1,0])for(const x of all)if(pick.length<2&&!pick.some(p=>p[0]===x[0]||pass&&(p[1][2]+p[1][1]).includes(x[0].name)||pass&&(x[1][2]+x[1][1]).includes(p[0].name)))pick.push(x);
+return pick}
+let replay={};
+function keys(c){const x=RES[c];if(!x||!x.stake){$("keys").innerHTML="";return}
+const opts=x.rounds.flatMap(([n,v,,ss])=>ss.filter(([s])=>s.startsWith("Race")).map(([s])=>[n,+s.slice(5),v]));
+const cur=replay[c]||(()=>{const o=opts.filter(([n,k])=>{const b=before(c,n,k);return b.ds.some(d=>points(d,b).some(p=>p[0]===100))})[0]||opts[0];return o[0]+"-"+o[1]})();
+const [n,k]=cur.split("-").map(Number),b=before(c,n,k),v=x.rounds[n-1][1];
+$("keys").innerHTML=`<label for="pickRace">Replay a 2026 race</label><select id="pickRace">${opts.map(([a,r,t])=>`<option value="${a}-${r}"${a+"-"+r===cur?" selected":""}>${t}, Race ${r}</option>`).join("")}</select>
+<h2>${v}, Race ${k}</h2><p class="m">As it stood before the start</p>${twoKeys(c,b).map(([d,p,f])=>`<button class="card key${f?" fv":""}" data-num="${d.num}"><span class="top">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${b.first?"Season opener":`${ord(d.pos)} in the championship, ${d.pts} points`}</span></span></span><p><b>${p[1]}</b></p><p>${p[2]}</p></button>`).join("")}
+<button class="card go" data-round="${n}">See what happened ›</button><p class="m">Star a driver and they come first here. ${k===2?"Race 2 start positions aren't loaded, so these use championship points only.":"Start positions are among Pro cars, worked out from the rules, before any grid penalties."} Points use the 2026 scale, and later points deductions are left out.</p>`;
+$("pickRace").onchange=e=>{replay[c]=e.target.value;keys(c)}}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let cat="Super2",D=C[cat],mine=load("cats",[]);
@@ -266,6 +322,9 @@ const inner=`<span class="num pos${/^\d+$/.test(pos)?"":" out"}">${pos||"–"}</
 return `<li class="row${f?" f":""}${i>=0?" res link0":" res"}">${i>=0?`<button class="res row" style="border:0" data-i="${i}">${inner}</button>`:inner}</li>`}).join("");
 $("round").innerHTML=`<div class="band"><div class="drv"><div><h2>${v}</h2><p>Round ${n} · ${d} 2026</p></div></div><nav class="tabs">${ss.map(([s],j)=>`<button data-k="${j}" aria-pressed="${j===k}">${s}</button>`).join("")}</nav></div><div class="cols" style="padding-right:14px" aria-hidden="true"><span>Driver</span><span>${race?"Race time":"Fastest lap"}</span></div><ol class="rows">${body}</ol><p class="m">As published after the session, so later penalties may not show. ${x.src}</p>`;
 page("round");const on=$("round").querySelector(".tabs [aria-pressed=true]"),t=on.parentElement;t.scrollLeft=on.offsetLeft-t.clientWidth/2+on.offsetWidth/2}
+$("keys").onclick=e=>{const r=e.target.closest("[data-round]"),d=e.target.closest("[data-num]");
+if(r){const n=+r.dataset.round,race="Race "+$("pickRace").value.split("-")[1];sesOf[cat+n]=RES[cat].rounds[n-1][3].findIndex(s=>s[0]===race);go(toRound(cat,n))}
+else if(d){const i=D.findIndex(x=>x.num===d.dataset.num);if(i>=0)go(toDriver(cat,i))}};
 $("rounds").onclick=e=>{const b=e.target.closest("[data-r]");if(b)go(toRound(cat,b.dataset.r))};
 $("round").onclick=e=>{const k=e.target.closest("[data-k]"),n=+here().split("--")[1];if(k){sesOf[cat+n]=+k.dataset.k;round(n);return}const b=e.target.closest("[data-i]");if(b)go(toDriver(cat,+b.dataset.i))};
 /* one row per round: practice, qualifying and race finishes */
@@ -350,8 +409,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u])=>`<a class="card" target="_blank" rel="noopener" href="${esc(u)}"><span><b>${esc(t)}</b><span class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</span></span></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
 if(location.protocol.startsWith("http"))fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.items&&j.items.length){NEWS=j.items;newsNote="Headlines last checked "+new Date(j.updated).toLocaleString("en-AU")+".";if(!$("news").hidden)news()}}).catch(()=>{});
 function open_(c){upcoming(c);cat=c;D=C[c];rounds(c);$("cinfo").textContent=R[c]?R[c].card:"";subTabs(c);$("who").innerHTML=D.map((d,i)=>`<option value="${i}">#${d.num} ${d.name}</option>`).join("");$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=false);$("note").textContent="Sample results. Races stay locked until they have been run. The ladder shows points before this weekend.";
-if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:0,week:c==="Super2"||!!RES[c],sched2:!!SCH[c]};
-nav.forEach(b=>b.hidden=!has[b.dataset.v]);if(RES[c])$("sched").innerHTML="";nav[0].parentElement.hidden=!(has.week||has.sched2);show("ladder");page("cat")}
+if(c==="Super2")real();else if(R[c]){ladder();$("stake").querySelectorAll("p,label,select").forEach(x=>x.hidden=true);$("out").innerHTML=R[c].open?"<p>Tap a driver on the ladder, then What's at stake, to see their closest rival.</p>":"<p><b>The 2026 season is over.</b> This returns when 2027 racing starts.</p>";$("sched").innerHTML="<tr><td>2026 session results not added yet.</td></tr>";$("note").textContent=""}else{ladder();stake();sched()}const has={ladder:1,stake:!!(RES[c]&&RES[c].stake),week:c==="Super2"||!!RES[c],sched2:!!SCH[c]};
+nav.forEach(b=>b.hidden=!has[b.dataset.v]);if(RES[c]){$("sched").innerHTML="";$("out").innerHTML=""}keys(c);nav[0].parentElement.hidden=!(has.week||has.sched2);show("ladder");page("cat")}
 $("allcards").onclick=$("favlist").onclick=openHit;
 $("sub").onclick=e=>{const o=e.target.closest("[data-o]");if(o)go(toSeries(o.dataset.o))};
 $("picks").innerHTML=Object.keys(C).map(c=>`<label class="pick"><input type="checkbox" value="${c}" ${mine.includes(c)?"checked":""}>${car(c)}<span>${c}</span></label>`).join("");
