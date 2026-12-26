@@ -514,7 +514,7 @@ const at=(e,d,t)=>new Date(e.days[d]+"T"+t+":00"+e.offset),hm=d=>d.toLocaleTimeS
 /* races run one lap past the clock, so allow three minutes */
 const sess=e=>e.sessions.map(([d,a,b,c,n,r])=>({day:d,from:at(e,d,a),to:new Date(+at(e,d,b)+(n.startsWith("Race ")?18e4:0)),c,n,r}));
 const isOn=(e,now)=>now>=at(e,0,"00:00")&&now<=at(e,e.days.length-1,"23:59");
-const follows=c=>mine.includes(c)||!mine.length&&!!C[c]||fav.some(f=>f.startsWith(c+"|"));
+const follows=c=>mine.length?mine.includes(c):!!C[c];
 const wait=(t,now)=>{const m=Math.ceil((t-now)/6e4);if(m<60)return`in ${m} minute${m===1?"":"s"}`;if(m<720)return`in ${Math.floor(m/60)} hr${m%60?` ${m%60} min`:""}`;return`${t.toDateString()===now.toDateString()?"today":t.toLocaleDateString("en-AU",{weekday:"long"})} at ${hm(t)}`};
 const tint=c=>C[c]?col(c):"#566072";
 /* what matters now at one event: what is on, what is next, and the next race we can explain */
@@ -528,11 +528,11 @@ return `<h2>Who to watch in ${s.c} ${s.n}</h2><p class="m">${s.from<=now?`Starte
 const timeline=(l,now)=>{let day=-1;return`<ol class="tl">${l.map(s=>{const h=s.day!==day?`<li class="d">${s.from.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"short"})}</li>`:"";day=s.day;const st=s.to<=now?"done":s.from<=now?"on":"";
 return`${h}<li class="${st}" style="--c:${tint(s.c)}"><span class="t">${hm(s.from)}</span><i></i><span><b>${s.c}</b> ${s.n}${st==="on"?' <strong class="live">On now</strong>':""}</span></li>`}).join("")}</ol>`};
 const dayOf=(e,now)=>e.days.filter((_,i)=>at(e,i,"00:00")<=now).length;
-function eventHead(e,m,now){return`<div class="scene">${scene([...new Set([m.next&&m.next.c,m.race&&m.race.c,...m.on.map(s=>s.c),...m.l.map(s=>s.c)].filter(c=>C[c]))])}<div class="evh"><h2>${e.name}</h2><p>Day ${dayOf(e,now)} of ${e.days.length}${e.place===e.name.split(" ")[0]?"":" · "+e.place}</p></div></div>${m.on.map(s=>line(s,now,"On now")).join("")}${m.next?line(m.next,now,"Up next"):m.on.length?"":'<div class="now"><b>Racing has finished for this event.</b></div>'}`}
+function eventHead(e,m,now){return`<div class="scene">${scene([...new Set([m.next&&m.next.c,m.race&&m.race.c,...m.on.map(s=>s.c),...m.l.map(s=>s.c)].filter(c=>C[c]&&follows(c)))])}<div class="evh"><h2>${e.name}</h2><p>Day ${dayOf(e,now)} of ${e.days.length}${e.place===e.name.split(" ")[0]?"":" · "+e.place}</p></div></div>${m.on.map(s=>line(s,now,"On now")).join("")}${m.next?line(m.next,now,"Up next"):m.on.length?"":'<div class="now"><b>Racing has finished for this event.</b></div>'}`}
 function eventPage(id){const e=events().find(e=>e.id===id);if(!e){page("day");return}const now=clock(),m=moment(e,now);
 $("event").innerHTML=`<div class="hero ev">${eventHead(e,m,now)}</div>${watch(e,m,now)}<h2>Full schedule</h2><nav><button data-all="" aria-pressed="${!evAll}">${mine.length?"My series":"Series in the app"}</button><button data-all="1" aria-pressed="${evAll}">Everything</button></nav>${timeline(evAll?m.all:m.l,now)}<p class="m">Times are in your phone's time zone. ${e.src}</p>`;page("event")}
 /* one event on: show it in full. Several: one card each, and tap for the detail. */
-function raceNow(){const now=clock(),es=events().filter(e=>isOn(e,now));if(!es.length)return"";
+function raceNow(){const now=clock(),es=events().filter(e=>isOn(e,now)&&e.sessions.some(s=>follows(s[3])));if(!es.length)return"";
 /* events with a followed series first, then whichever has the next session soonest */
 const ms=es.map(e=>[e,moment(e,now)]).sort(([a,x],[b,y])=>(y.l.some(s=>mine.includes(s.c))-x.l.some(s=>mine.includes(s.c)))||(x.on[0]||x.next||{from:9e15}).from-(y.on[0]||y.next||{from:9e15}).from);
 if(ms.length>1)return`<h2>On this weekend</h2>${ms.map(([e,m])=>`<button class="hero ev" data-ev="${e.id}">${eventHead(e,m,now)}<span class="more">${m.race&&RES[m.race.c]?"Who to watch and full schedule":"Full schedule"} ›</span></button>`).join("")}`;
@@ -545,7 +545,7 @@ const seen=r=>any?r[3]:r[3].filter(c=>mine.includes(c));
 const left=ROUNDS.filter(r=>when(r[1])>now&&seen(r).length),n=left[0];
 const live=raceNow();let h=demoPick()+live+(live?"<h2>After this</h2>":"");
 if(n){const days=Math.ceil((when(n[0])-now)/864e5),mates=[];
-n[3].forEach(c=>C[c].forEach((d,i)=>{if(fav.includes(c+"|"+d.name))mates.push([c,i,d])}));
+seen(n).forEach(c=>C[c].forEach((d,i)=>{if(fav.includes(c+"|"+d.name))mates.push([c,i,d])}));
 h+=`<div class="hero"><div class="scene tall">${scene(seen(n))}<div class="count"><div><p>${any?"Next race weekend":"Your next race weekend"}</p><h2>${n[2]}</h2></div><div class="big">${days>0?`<span class="num">${days}</span>day${days>1?"s":""} to go`:'<span class="num" style="font-size:44px">On now</span>'}</div></div></div><p class="on">${span(n[0],n[1])}</p>${chips(seen(n))}
 <dl><div><dt>${mates.length>1?"Your drivers":"Your driver"}</dt><dd>${mates.length?mates.slice(0,3).map(([c,i,d])=>`<button data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${c} · ${ord(i+1)} in 2026${R[c].final?"":" so far"}</span></span></button>`).join("")+(mates.length>3?`<button data-favs>See all ${mates.length} favourites ›</button>`:"")+'<span class="m">2027 entry lists are not loaded yet.</span>':'<button data-star>Star a driver to see them here ›</button>'}</dd></div>
 <div><dt>First session</dt><dd>Time not added yet</dd></div></dl>${calLink(n)}</div>`}
