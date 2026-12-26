@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
 /* layout: phone-first single column, tabbed views */
-:root{--gold:#ffe58a;--goldfg:#141a24;--star:#b98500;--soft:#e9ebef;--bg:#f3f4f6;--card:#fff;--fg:#141a24;--mute:#566072;--line:#d5dae2;--accent:#0b63ce;--hi:#ffd23f;--navy:#2c4a7c;--s:var(--navy);--head:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+:root{--gold:#ffe58a;--goldfg:#141a24;--star:#b98500;--soft:#e9ebef;--bg:#eceff4;--card:#fff;--fg:#141a24;--mute:#566072;--line:#d5dae2;--accent:#0b63ce;--hi:#ffd23f;--navy:#2c4a7c;--s:var(--navy);--head:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;--gold:#4a3d10;--goldfg:#fff1c2;--star:#ffd23f;--soft:#2a3240;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10141b;--card:#1a202b;--fg:#eef1f6;--mute:#9aa5b6;--line:#2d3645;--accent:#6fb0ff;--gold:#4a3d10;--goldfg:#fff1c2;--star:#ffd23f;--soft:#2a3240;color-scheme:dark}
 *{box-sizing:border-box}
@@ -141,8 +141,8 @@ label{display:block;margin:8px 0 4px}select{width:100%}
 @media(min-width:593px){.band,.stats,.rows,.cols{margin-left:0;margin-right:0}.band{border-radius:0 0 10px 10px}}
 @media(prefers-reduced-motion:no-preference){.star .ic{transition:transform .15s}}
 
-/* ---- look: quiet surfaces, one picture a screen. A series' colour marks its header and small badge only;
-   gold means a favourite and nothing else. Condensed italic is for the event title, page title and big numbers. */
+/* ---- look: Home, Categories and the series panels are the bold pages (Jack's choice);
+   ladders and everything inside a series stay plain. Gold means a favourite and nothing else. */
 h2{font-size:21px;font-weight:700;margin:26px 0 8px}
 .name{font:600 17px/1.25 Barlow,system-ui,sans-serif}.m{font-size:14px}
 main{padding-top:14px}.band{margin-top:-14px}
@@ -168,31 +168,31 @@ main tr:last-child td{border-bottom:0}td,th{padding:12px 14px}
 .pts .num{font:700 18px/1.2 Barlow,system-ui,sans-serif}.star .ic{width:24px;height:24px;margin:auto}
 .row.lead .open{min-height:78px}.row.lead .name{font-size:20px;font-weight:700}.row.lead .pts .num{font-size:22px}.row.lead .pos{color:inherit}
 .f .pos{color:inherit}
-/* series rows: small coloured badge, plain text */
-.ser{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;margin:8px 0;padding:10px 14px;border:0;border-radius:14px;background:var(--card);color:var(--fg);text-align:left}
-.ser>span:nth-child(2){flex:1;min-width:0}.ser .name{font-size:18px}.ser .m{display:block;margin-top:1px}
-.ser .st{width:22px;height:22px;flex:none;color:var(--star);fill:currentColor}
-.badge{flex:none;display:grid;place-items:center;width:66px;height:46px;border-radius:10px;background:var(--c);overflow:hidden}.badge .art{width:60px}
+/* series panels */
+.ser{position:relative;display:block;width:100%;min-height:104px;margin:10px 0;padding:14px 16px;border:0;border-radius:14px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(113deg,var(--c) 50%,color-mix(in srgb,var(--c),#000 20%) 50.3% 76%,color-mix(in srgb,var(--c),#000 34%) 76.3%)}
+.ser .name{font:italic 800 30px/1 var(--head);max-width:74%}
+.ser .m{display:block;color:#fff;margin-top:5px;font-size:15px;max-width:52%;line-height:1.25}
+.ser .art{position:absolute;right:-30px;bottom:7px;width:190px}
+.ser .st{position:absolute;right:12px;top:10px;width:22px;height:22px;color:var(--hi);fill:currentColor}
+/* the bold pages */
+:is(#day,#all,#favs) h2{font-size:25px;font-style:italic;font-weight:800;margin:22px 0 8px}#day .name{font:700 21px/1.1 var(--head)}
+#day .card:not(.fv){box-shadow:0 1px 2px #14203014,0 3px 10px #1420300d}
+#day .hero .plate{position:relative;isolation:isolate;background:none;border:0;color:#fff;font-style:italic;font-weight:800;padding-right:2px}
+#day .hero .plate::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;border:1px solid #ffffff66;transform:skewX(-9deg);background:var(--c)}
 .car{width:66px;height:42px;border-radius:9px;background:var(--c)}.car svg{width:58px}
 .art{display:block;height:auto}
-/* the one picture: the next event */
-.scene{position:relative;padding:0!important;height:200px}
-.scene.tall{height:238px}.hero .on{padding:14px 16px 0;font-weight:600;font-size:17px}.scene .count{align-items:flex-start}.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the next event */
+.scene{position:relative;padding:0!important;height:214px}
+.scene.tall{height:246px}.hero .on{padding:14px 16px 0;font:italic 800 25px/1 var(--head)}.scene .count{align-items:flex-start}.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scene>div{position:relative;padding:14px 16px}
-.hero{border-radius:18px;margin-top:0}
-.hero h2,.hero.ev h2{font-size:38px;font-style:italic;font-weight:800;line-height:.95;margin:2px 0 5px}
-.count .num{font-style:italic;font-weight:800;font-size:80px}
-.hero .chips{margin:0;padding:6px 16px 14px}
-.now .name{font:italic 800 32px/1 var(--head)}.now b{font-size:18px}
-.hero.ev>.now{padding:14px 16px;gap:3px}
-.chips{gap:4px 14px}.chip,.hero .chip{background:none;border:0;padding:0;color:inherit;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px}
-.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}.hero .chip::before{box-shadow:0 0 0 1.5px #ffffffb3}
-.hero dd .plate{border:0;background:#ffffff26;color:#fff}
-.acts{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 18px;padding:4px 16px 12px!important}
-.acts .cal{flex:1 0 100%;width:auto;margin:6px 0 4px}.acts a:not(.cal){color:#fff;font-weight:600;font-size:15px;padding:11px 0;text-decoration:none}
-/* coming up: one card, one line of links */
-.next{background:var(--card);border-radius:14px;padding:0 16px}.next>div{padding:14px 0 6px}.next>div+div{border-top:1px solid var(--line)}
-.next .chips{margin:6px 0 0}.links{display:flex;gap:22px}.links a{padding:10px 0;font-weight:600;font-size:15px;color:var(--accent);text-decoration:none}
+.hero{border-radius:18px;margin-top:0;box-shadow:0 8px 24px #14203033}
+#cat .hero h2,#day .hero h2,.hero.ev h2,#event .hero h2{font-size:38px;font-style:italic;font-weight:800;line-height:.95;margin:2px 0 5px}
+.hero .chips{margin:0;padding:10px 16px 14px}
+.count .num{font-style:italic;font-weight:800;font-size:84px}
+#day .now .name,.now .name{font:italic 800 34px/1 var(--head)}.now b{font-size:19px}
+.hero.ev>.now{padding:14px 16px;gap:3px;background:linear-gradient(113deg,var(--c,#2c4a7c) 62%,color-mix(in srgb,var(--c,#2c4a7c),#000 20%) 62.3%)}
+.chip{font-weight:700;border-radius:6px}
+.links{display:flex;gap:22px}.links a{padding:12px 0 6px;color:var(--accent)}
 /* key points */
 .key{padding:16px}.key>p:first-of-type,.say>b{font:700 21px/1.2 var(--head);text-wrap:balance}
 .key>p:first-of-type b{font-weight:inherit}
@@ -286,7 +286,7 @@ const R={"Improved Production (Vic)":{src:"Final 2026 Victorian championship poi
 "Formula Vee":{src:"",card:"2027 Australian Series dates"},
 "Sports Sedans":{src:"",card:"2027 national series dates"},
 "State racing":{src:"",card:"2027 dates for six states"},
-"Bathurst 12 Hour":{src:"",card:"11–14 February 2027"}};
+"Bathurst 12 Hour":{src:"",card:"Special event: 11–14 February 2027"}};
 C["Improved Production NSW Over 2L"]=[{"num":"","name":"Ben Algie","team":"Nissan","pts":459,"races":[45,50,42,45,50,0,42,50,45,45,45]},{"num":"","name":"Dan Ridley","team":"Holden","pts":456,"races":[42,42,40,42,42,42,38,42,42,42,42]},{"num":"","name":"Joseph Lenthall","team":"BMW","pts":438,"races":[50,0,45,50,45,50,45,0,50,50,50]},{"num":"","name":"Greg Young","team":"Holden","pts":422,"races":[40,40,38,40,38,40,36,40,36,36,38]},{"num":"","name":"Michael Buckley","team":"Mazda","pts":318,"races":[30,34,34,32,34,34,28,0,28,34,30]},{"num":"","name":"David Haines","team":"Holden","pts":298,"races":[0,38,36,38,40,36,32,0,38,0,40]},{"num":"","name":"Steven Engel","team":"Mitsubishi","pts":190,"races":[null,null,null,null,null,38,34,38,40,40,null]},{"num":"","name":"Lachlan Barber","team":"Holden","pts":186,"races":[null,null,null,null,null,32,26,32,32,30,34]},{"num":"","name":"Adam Wiedemann","team":"Subaru","pts":182,"races":[38,null,null,36,36,null,null,null,34,38,null]},{"num":"","name":"Lachlan McBrien","team":"BMW","pts":140,"races":[null,null,null,null,null,45,50,45,null,null,null]},{"num":"","name":"Trevan Spiteri","team":"Mitsubishi","pts":128,"races":[32,45,50,null,null,null,null,null,null,null,null]},{"num":"","name":"Peter Brierley","team":"Holden","pts":114,"races":[0,30,32,null,null,null,null,null,24,28,null]},{"num":"","name":"Shad Hassen","team":"Mazda","pts":102,"races":[null,null,null,null,null,36,30,36,null,null,null]},{"num":"","name":"Luke Petrou","team":"BMW","pts":98,"races":[null,null,null,null,null,null,null,null,30,32,36]},{"num":"","name":"Graeme Shea","team":"Mazda","pts":70,"races":[34,36,0,null,null,null,null,null,null,null,null]},{"num":"","name":"Mayan Reddy","team":"BMW","pts":70,"races":[36,0,null,34,0,null,null,null,null,null,null]},{"num":"","name":"Michael Sallows","team":"Mazda","pts":62,"races":[null,null,null,30,32,null,null,null,null,null,null]},{"num":"","name":"Marco Posa","team":"Mazda","pts":60,"races":[28,32,0,null,null,null,null,null,null,null,null]},{"num":"","name":"Simon Belhumeur","team":"BMW","pts":58,"races":[null,null,null,null,null,null,null,null,26,0,32]},{"num":"","name":"Nicholas Agland","team":"BMW","pts":40,"races":[null,null,null,null,null,0,40,null,null,null,null]},{"num":"","name":"Ben Sheedy","team":"Holden","pts":0,"races":[null,null,null,0,null,null,null,null,null,null,null]},{"num":"","name":"David Vincent","team":"BMW","pts":0,"races":[null,null,null,null,null,null,null,null,null,null,null]}];
 R["Improved Production NSW Over 2L"]={src:"Points after Round 4, 2026, from IPRA NSW.",card:"Standings after Round 4",open:1};
 C["Improved Production NSW Under 2L"]=[{"num":"","name":"Danny Castro Jnr.","team":"Nissan","pts":554,"races":[50,50,50,50,50,50,50,50,50,50,50]},{"num":"","name":"Charlie Viola","team":"Honda","pts":444,"races":[45,45,0,45,45,45,45,45,42,42,45]},{"num":"","name":"Matthew Wildridge","team":"Ford","pts":396,"races":[36,40,42,0,40,40,40,40,40,40,38]},{"num":"","name":"Benjamin Hanrahan","team":"Nissan","pts":338,"races":[38,36,40,null,null,38,36,38,38,38,36]},{"num":"","name":"Robert Berson","team":"Ford","pts":308,"races":[0,34,38,40,38,30,32,0,34,32,30]},{"num":"","name":"Bob Jowett","team":"Honda","pts":210,"races":[null,null,null,42,42,42,42,42,null,null,null]},{"num":"","name":"Allan Reid","team":"Toyota","pts":202,"races":[32,26,36,38,36,34,0,null,null,null,null]},{"num":"","name":"Peter McCallum","team":"Ford","pts":188,"races":[0,30,32,36,34,28,28,null,null,null,null]},{"num":"","name":"Jamie Marshall","team":"Nissan","pts":152,"races":[30,28,28,34,32,null,null,null,null,null,null]},{"num":"","name":"Jeff Hanson","team":"Datsun","pts":140,"races":[0,32,34,null,null,0,null,null,0,34,40]},{"num":"","name":"Mark Larmour","team":"Renault","pts":140,"races":[34,null,null,null,null,0,null,null,36,36,34]},{"num":"","name":"Ryan Jagger","team":"Holden","pts":132,"races":[null,null,null,null,null,null,null,null,45,45,42]},{"num":"","name":"Graham Bohm","team":"Honda","pts":127,"races":[40,42,45,null,null,null,null,null,null,null,null]},{"num":"","name":"Craig Wildridge","team":"Ford","pts":110,"races":[0,null,null,null,null,36,38,36,0,null,null]},{"num":"","name":"Greg Wright","team":"Nissan","pts":90,"races":[null,null,null,null,null,26,30,34,null,null,null]},{"num":"","name":"Travis Campbell","team":"Honda","pts":80,"races":[42,38,null,null,null,null,null,null,null,null,null]},{"num":"","name":"Jonathon Sealy","team":"Honda","pts":66,"races":[null,null,null,null,null,32,34,null,null,null,null]},{"num":"","name":"Stuart Robertson","team":"Nissan","pts":62,"races":[null,null,null,32,30,null,null,null,null,null,null]},{"num":"","name":"Matthew Larmour","team":"Volvo","pts":54,"races":[null,24,30,null,null,null,null,null,null,null,null]},{"num":"","name":"Adam Reid","team":"Toyota","pts":32,"races":[null,null,null,null,null,null,null,null,0,null,32]},{"num":"","name":"Ben Mannix","team":"Nissan","pts":0,"races":[0,null,null,null,null,null,null,null,null,null,null]},{"num":"","name":"Christopher Strode","team":"Ford","pts":0,"races":[0,null,null,null,null,null,null,null,null,null,null]}];
@@ -434,7 +434,7 @@ const go12=()=>{tabOf[B12]="stake";twelveTab=true;go(toSeries(B12))};
 const seat12=name=>{const e=ev12.entries.find(e=>e[4].some(n=>plain(n)===plain(name)));return e?`${e[1]?"#"+e[1]+" ":""}${e[2]==="TBA"?"Team to be announced":e[2]}`:""};
 function twelve(){const L=ev12.last,E=ev12.entries,teams=E.filter(e=>e[2]!=="TBA"),days=Math.ceil((when("20270211")-new Date())/864e5);
 const day=(d,t,m)=>`<li><span class="dt">${d}<small>Feb</small></span><span><span class="name">${t}</span><span class="m" style="display:block">${m}</span></span></li>`;
-$("ladder").innerHTML=`<div class="hero" style="margin-top:14px"><div class="scene tall">${scene([B12,"GT World Challenge"])}<div class="count"><div><p>Special event</p><h2>12 hours around Mount Panorama</h2></div>${days>0?`<div class="big"><span class="num">${days}</span>day${days>1?"s":""} to go</div>`:""}</div></div><p class="on">11 Feb – 14 Feb 2027</p><div class="acts">${tixLink(ROUNDS.find(r=>r[3].includes(B12)))}${calLink(["20270211","20270215","Mount Panorama, Bathurst",[B12]])}</div></div>
+$("ladder").innerHTML=`<div class="hero" style="margin-top:14px"><div class="scene tall">${scene([B12,"GT World Challenge"])}<div class="count"><div><p>Special event</p><h2>12 hours around Mount Panorama</h2></div>${days>0?`<div class="big"><span class="num">${days}</span>day${days>1?"s":""} to go</div>`:""}</div></div><p class="on">11 Feb – 14 Feb 2027</p>${tixLink(ROUNDS.find(r=>r[3].includes(B12)),"cal")}${calLink(["20270211","20270215","Mount Panorama, Bathurst",[B12]],"cal")}</div>
 <h2>The weekend</h2><ol class="dates">${day("Thu 11","Private testing","Teams that have booked it")}${day("Fri 12","Practice","Support races too")}${day("Sat 13","Qualifying","In the afternoon, plus support races")}${day("Sun 14","The race","Start time not published yet. In 2026 it was 5:45 am")}</ol>
 <p class="m">GT4 Australia opens its season on the same weekend. Session times will be added once the organisers publish them.</p>
 <h2>How it works</h2><p>GT3 cars race for 12 hours and the car that covers the most laps wins. Three or four drivers share each car. There are four classes, set by how experienced the drivers are: Pro, Pro-Am, Silver and Bronze. In 2027 only GT3 cars are allowed.</p>`;
@@ -455,7 +455,7 @@ function ladder(){if(!D.length){$("ladder").innerHTML="";return}
 const lead=D[0].pts;
 $("ladder").innerHTML='<div class="cols" aria-hidden="true"><span>Driver</span><span>Points and gap</span></div><ol class="rows">'+D.map((d,i)=>{const f=fav.includes(key(d)),note=R[cat]?(!i&&R[cat].final?"2026 champion":""):"";
 return `<li class="row${f?" f":""}${i?"":" lead"}" style="--w:${Math.max(0,d.pts/lead*100).toFixed(1)}%"><button class="open" data-p="${i}"><span class="num pos">${i+1}</span>${plate(d,cat)}<span class="who"><span class="name">${d.name}</span><span class="m">${d.team}</span>${note?`<span class="m"><strong>${note}</strong></span>`:""}</span><span class="pts"><span class="num">${d.pts}</span><span class="m">${i?(lead-d.pts?"−"+(lead-d.pts):"Level"):"Leader"}</span></span></button><button class="star" data-n="${key(d)}" aria-label="Favourite ${d.name}" aria-pressed="${f}">${STAR}</button></li>`}).join("")+`</ol><p class="m">Tap a driver for their page, or the star to add a favourite. ${R[cat].src}</p>`;}
-const card=(c,cls="")=>{const sub=R[c].card;return `<button class="ser" style="--c:${col(c)}" data-c="${c}"><span class="badge">${art(c)}</span><span><span class="name">${c}</span><span class="m">${sub}</span></span>${cls||mine.includes(c)?STAR:""}</button>`};
+const card=(c,cls="")=>{const sub=R[c].card;return `<button class="ser" style="--c:${col(c)}" data-c="${c}"><span class="name">${c}</span><span class="m">${sub.replace(": ",":<br>")}</span>${art(c)}${cls||mine.includes(c)?STAR:""}</button>`};
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
 function page(p){["favs","all","settings","cat","profile","round","event","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
@@ -478,7 +478,7 @@ const only=fav.filter(f=>f.startsWith(B12+"|")).map(f=>f.slice(B12.length+1));ou
 $("favlist").innerHTML="<h2>Series</h2>"+(ser.join("")||'<p class="m">No favourite series yet. Open a series and tap the star at the top.</p>')+"<h2>Drivers</h2>"+(out.length?out.join("")+'<p class="m">Dates are for the series. A driver may not be on the 2027 grid until their seat is announced.</p>':'<p class="m">No favourite drivers yet. Open a ladder and tap the star beside a name.</p>')}
 const isIP=c=>c.startsWith("Improved Production"),VIC="Improved Production (Vic)",OVER="Improved Production NSW Over 2L",UNDER="Improved Production NSW Under 2L";
 const GROUPS=[["Special event",["Bathurst 12 Hour"]],["National series",null],["State and club racing",["Formula Ford","Formula Vee","Sports Sedans","State racing"]]];
-function folder(){const ip=`<button class="ser" style="--c:${col(VIC)}" data-c="${VIC}"><span class="badge">${art(VIC)}</span><span><span class="name">Improved Production</span><span class="m">Vic and NSW championships</span></span>${mine.some(isIP)?STAR:""}</button>`,named=GROUPS.flatMap(g=>g[1]||[]),own=c=>mine.includes(c);
+function folder(){const ip=`<button class="ser" style="--c:${col(VIC)}" data-c="${VIC}"><span class="name">Improved Production</span><span class="m">Vic and NSW championships</span>${art(VIC)}${mine.some(isIP)?STAR:""}</button>`,named=GROUPS.flatMap(g=>g[1]||[]),own=c=>mine.includes(c);
 $("allcards").innerHTML=GROUPS.map(([t,l],n)=>{const cs=(l||Object.keys(C).filter(c=>!isIP(c)&&!named.includes(c))).slice().sort((a,b)=>own(b)-own(a)).map(c=>card(c));if(n===2)cs[mine.some(isIP)?"unshift":"push"](ip);return`<h2>${t}</h2>`+cs.join("")}).join("")}
 function subTabs(c){const b=(t,o,on)=>`<button data-o="${o}" aria-pressed="${on}">${t}</button>`;
 $("sub").innerHTML=isIP(c)?`<nav>${b("Vic",VIC,c===VIC)}${b("NSW",OVER,c!==VIC)}</nav>`+(c===VIC?"":`<nav>${b("Over 2L",OVER,c===OVER)}${b("Under 2L",UNDER,c===UNDER)}</nav>`):""}
@@ -581,7 +581,7 @@ const ROUNDS=[["20270206", "20270208", "Symmons Plains, Tas", ["State racing"]],
 let newsNote="Headlines added by hand on 26 Dec 2026. They do not update by themselves.",NEWS=[["29 Nov 2026", "Broc Feeney wins the 2026 Supercars title", "Auto Action", "https://autoaction.com.au/2026/11/29/broc-feeney-2026-supercars-champion-adelaide-grand-final"], ["2027", "Tickets on sale for the opening four Supercars events", "Supercars", "https://www.supercars.com/news/supercars-news-2027-tickets-go-on-sale-opening-four-events-nz-repco-supercars-championship-season"], ["2027", "Where the 2027 Supercars grid stands after new signings", "Supercars", "https://www.supercars.com/news/supercars-news-2026-grid-drivers-teams-2027-update-contracts-matt-stone-racing-erebus-motorsport-djr"], ["2027", "James Lodge joins Tickford's Super2 squad", "Supercars", "https://www.supercars.com/news/supercars-news-2026-super2-tickford-autosport-james-lodge-2027-announcement-nash-morris-exit-driver-line-up"], ["2027", "Mustang Cup to race at the Tasmania round", "Speedcafe", "https://speedcafe.com/supercars-news-2026-motorcraft-mustang-cup-calendar-confirmed-2027-details-events/"]];
 const when=x=>new Date(+x.slice(0,4),x.slice(4,6)-1,+x.slice(6));
 const span=(a,b)=>{const f=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short"}),e=when(b);e.setDate(e.getDate()-1);return f(when(a))+" – "+f(e)+" "+a.slice(0,4)};
-const calLink=([a,b,v,x])=>`<a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">Add to calendar</a>`;
+const calLink=([a,b,v,x],cls="tix")=>`<a class="${cls}" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Race weekend: "+v)}&dates=${a}/${b}&location=${encodeURIComponent(v)}&details=${encodeURIComponent(x.join(", "))}">+ Add to Google Calendar</a>`;
 /* race day: events with session times come from a separate file, like the results. Times show in the phone's own time zone. */
 const EVENTS=window.EVENTS||[],DEMO=window.DEMO||[];let demo=-1,evAll=false;
 const clock=()=>demo>=0?new Date(DEMO[demo][1]):new Date();
@@ -627,10 +627,11 @@ if(n){const days=Math.ceil((when(n[0])-now)/864e5),mates=[];
 seen(n).forEach(c=>C[c].forEach((d,i)=>{if(fav.includes(c+"|"+d.name))mates.push([c,i,d])}));
 const big=seen(n).includes(B12);if(big)fav.forEach(f=>{const [c,m]=f.split("|");if(c===B12&&seat12(m)){mates.push([c,-1,{name:m,num:(ev12.entries.find(e=>e[4].includes(m))||[])[1]}]);return}const i=seat12(m)&&C[c]&&(any||mine.includes(c))?C[c].findIndex(d=>d.name===m):-1;if(i>=0&&!mates.some(q=>q[2].name===m))mates.push([c,i,C[c][i]])});
 h+=`<div class="hero"><div class="scene tall">${scene(seen(n))}<div class="count"><div><p>${any?"Next race weekend":"Your next race weekend"}</p><h2>${n[2]}</h2></div><div class="big">${days>0?`<span class="num">${days}</span>day${days>1?"s":""} to go`:'<span class="num" style="font-size:44px">On now</span>'}</div></div></div><p class="on">${span(n[0],n[1])}</p>${chips(seen(n))}
-<dl><div><dt>${mates.length>1?"Your drivers":"Your driver"}</dt><dd>${mates.length?mates.slice(0,3).map(([c,i,d])=>i<0?`<button data-t12>${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">12 Hour: ${seat12(d.name)}</span></span></button>`:`<button data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${c} · ${ord(i+1)} in 2026${R[c].final?"":" so far"}</span>${big&&seat12(d.name)?`<span class="m" style="display:block">12 Hour: ${seat12(d.name)}</span>`:seat(d.name)}</span></button>`).join("")+(mates.length>3?`<button data-favs>See all ${mates.length} favourites ›</button>`:""):'<button data-star>Star a driver to see them here ›</button>'}</dd></div></dl><div class="acts">${big?`<button class="cal" data-t12>Who to watch ›</button>`:""}${tixLink(n)}${calLink(n)}</div></div>`}
+<dl><div><dt>${mates.length>1?"Your drivers":"Your driver"}</dt><dd>${mates.length?mates.slice(0,3).map(([c,i,d])=>i<0?`<button data-t12>${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">12 Hour: ${seat12(d.name)}</span></span></button>`:`<button data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span><span class="m">${c} · ${ord(i+1)} in 2026${R[c].final?"":" so far"}</span>${big&&seat12(d.name)?`<span class="m" style="display:block">12 Hour: ${seat12(d.name)}</span>`:seat(d.name)}</span></button>`).join("")+(mates.length>3?`<button data-favs>See all ${mates.length} favourites ›</button>`:""):'<button data-star>Star a driver to see them here ›</button>'}</dd></div>
+<div><dt>First session</dt><dd>Time not added yet</dd></div></dl>${big?`<button class="cal" data-t12>Who to watch ›</button>`:""}${tixLink(n,"cal")}${calLink(n,"cal")}</div>`}
 else h+="<p>No 2027 dates are loaded for your series yet.</p>";
 h+=any?'<button class="card" data-pick><span><span class="name">Choose your series ›</span><span class="m">Home will then show only the racing you follow.</span></span></button>':"<h2>My series</h2>"+picked.map(c=>card(c)).join("")+'<button class="link" data-pick>Edit homepage ›</button>';
-if(left.length>1)h+='<h2>Coming up</h2><div class="next">'+left.slice(1,4).map(r=>`<div><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(seen(r))}<div class="links">${tixLink(r)}${calLink(r)}</div></div>`).join("")+"</div>";
+if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(seen(r))}<div class="links">${tixLink(r)}${calLink(r)}</div></span></div>`).join("");
 $("day").innerHTML=h}
 function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u],i)=>`<a class="card" target="_blank" rel="noopener" href="${esc(u)}"><span><b>${esc(t)}</b><span class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</span></span></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
 let newsAt=0;
