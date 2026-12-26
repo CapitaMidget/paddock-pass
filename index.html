@@ -93,6 +93,8 @@ td.n,th.n{text-align:right}
 #keys h2{font-size:28px;margin:12px 0 2px}
 .hit{position:relative}.hit .card{padding-right:60px}.hit .star{position:absolute;right:4px;top:50%;margin-top:-28px}
 .hit.f{background:none}.hit.f .card{background:var(--gold);border-color:transparent;color:var(--goldfg)}.hit.f .m,.hit.f .star{color:var(--goldfg)}
+.get{border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}.get>div:first-child{display:flex;align-items:center}.get [data-get]{flex:1;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0 8px 12px;border:0;background:none;color:var(--fg);text-align:left}.get img{width:40px;height:40px;border-radius:10px;flex:none}.get b{color:var(--accent)}.get .m{display:block}.get [data-later]{width:48px;height:60px;flex:none;border:0;background:none;color:var(--mute);font-size:22px}
+.how ol{margin:0;padding-left:20px}.how li{margin:6px 0}.how{padding:4px 0 8px}.get .how{padding:0 16px 12px}
 .card.go{justify-content:center;font-weight:700;color:var(--accent)}
 /* race day */
 .demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:14px;color:var(--mute)}.demo button{flex:none;border:0;background:none;color:var(--accent);font-weight:700}
@@ -247,7 +249,7 @@ main a:not([class]){color:var(--accent)}
 <section id="event" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><div id="allcards"></div></section>
-<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="install" hidden><h2>Put it on your phone</h2><p class="m">Adds Paddock Pass to your home screen. It also opens with poor signal, showing the last results it loaded.</p><button class="card go" id="installBtn">Install Paddock Pass</button></div><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><div id="privacy" hidden><h2>Visitor counting</h2><p class="m">We count visits, pages opened, and taps on things like stars and tickets, so we know what fans use. The counting service, GoatCounter, also notes the browser, screen size and rough location. No name, account or cookie is used. Your phone remembers when you first visited, so we can count how many people come back.</p><label class="pick"><input type="checkbox" id="countMe"><span>Count my visits</span></label></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup, V8 SuperUtes, Trans Am, GT World Challenge, GT4 Australia, Aussie Racing Cars, TA2 and Formula Ford, the Bathurst 12 Hour, and the 2027 entry lists, come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
+<section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="install" hidden><h2>Put it on your phone</h2><p class="m">Opens from your home screen, so you don't need the link. It also opens with poor signal, showing the last results it loaded.</p><button class="card go" data-get aria-expanded="false">Get the app</button><div class="how" hidden></div></div><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><div id="privacy" hidden><h2>Visitor counting</h2><p class="m">We count visits, pages opened, and taps on things like stars and tickets, so we know what fans use. The counting service, GoatCounter, also notes the browser, screen size and rough location. No name, account or cookie is used. Your phone remembers when you first visited, so we can count how many people come back.</p><label class="pick"><input type="checkbox" id="countMe"><span>Count my visits</span></label></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup, V8 SuperUtes, Trans Am, GT World Challenge, GT4 Australia, Aussie Racing Cars, TA2 and Formula Ford, the Bathurst 12 Hour, and the 2027 entry lists, come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
 <section id="round" hidden></section>
 <div id="cat" hidden>
@@ -675,9 +677,19 @@ const seat=name=>{const g=next27(name);return g?`<span class="m" style="display:
 /* the series Home shows from a race weekend, and the weekends still to come: ticked series only, or all when none is ticked */
 const anySeries=()=>!SERIES().some(c=>mine.includes(c)),seen=r=>anySeries()?r[3]:r[3].filter(c=>mine.includes(c));
 const coming=()=>ROUNDS.filter(r=>when(r[1])>new Date()&&seen(r).length&&!(anySeries()&&seen(r).every(c=>c==="State racing")));
+/* "Get the app": one tap where the browser can install, otherwise the steps for that phone. Public site only, as the private copy can't be installed */
+let ask=null;
+const UA=navigator.userAgent,APPLE=/iPhone|iPad|iPod/.test(UA)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+const inApp=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const canGet=()=>!!document.querySelector("link[rel=manifest]")&&!inApp()&&!!(ask||APPLE||/Android/.test(UA));
+function getSteps(){if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|TikTok|musical_ly|; wv\)/.test(UA))return`<p>This page is open inside another app. Open its menu and choose "Open in ${APPLE?"Safari":"Chrome"}" or "Open in browser". Then tap Get the app again.</p>`;
+return APPLE?"<ol><li>Tap Share, the square with an arrow. If you can't see it, open the browser's menu first.</li><li>Choose Add to Home Screen.</li><li>Open Paddock Pass from your home screen, then star your drivers there. Stars from this page don't carry over on iPhone or iPad.</li></ol>":"<ol><li>Open your browser's menu, usually three dots or lines in a corner.</li><li>Choose Install app or Add to Home screen.</li><li>Open Paddock Pass from your home screen.</li></ol>"}
+const getBar=()=>canGet()&&!load("gotApp",false)&&!load("getLater",false)?`<div class="get"><div><button data-get aria-expanded="false"><img src="icon-192.png" alt=""><span><b>Get the app</b><span class="m">Free, and no link to find each time</span></span></button><button data-later aria-label="Hide this">×</button></div><div class="how" hidden></div></div>`:"";
+function getShow(){$("install").hidden=!canGet();const old=document.querySelector("#day .get");if(!$("day").hidden&&!!old!==!!getBar())raceDay()}
+function gotApp(){save("gotApp",true);ask=null;getShow()}
 function raceDay(){const now=new Date(),picked=SERIES().filter(c=>mine.includes(c)),any=!picked.length;
 const left=coming(),n=left[0];
-const live=raceNow();let h=demoPick()+live+(live?"<h2>After this</h2>":"");
+const live=raceNow(),get=getBar();let h=demoPick()+(live?live+get:get)+(live?"<h2>After this</h2>":"");
 if(n){const days=Math.ceil((when(n[0])-now)/864e5),mates=[];
 seen(n).flatMap(racers).forEach(c=>C[c].forEach((d,i)=>{if(isFav(d.name)&&!mates.some(q=>plain(q[2].name)===plain(d.name)))mates.push([c,i,d])}));
 const big=seen(n).includes(B12);if(big)fav.map(nameOf).forEach(m=>{const e=entry12(m);if(!e)return;const at=mates.findIndex(q=>plain(q[2].name)===plain(m));if(at>=0)mates.splice(at,1);mates.push([B12,-1,{name:m,num:e[1]}])});
@@ -746,6 +758,7 @@ if(!event&&document.referrer&&!document.referrer.includes(HOST))q.set("r",docume
 const seenPage=()=>{const h=here();tally("/"+(h==="home"?"":h.replace("--","/")),false,h)};
 /* does anyone come back? The dates stay on the phone; only "came back after a week" and "nth race weekend" are counted */
 function comeback(){if(!counting())return;const now=Date.now(),v=load("visits",{first:now,done:[],weekends:[]}),once=n=>{if(!v.done.includes(n)){v.done.push(n);tally(n,true)}};
+if(navigator.standalone===true&&!v.done.length)v.done.push("first-visit");/* iPhones give the home screen copy its own memory, and that person was counted in the browser */
 once("first-visit");const days=(now-v.first)/864e5;if(days>=1)once("back-after-a-day");if(days>=7)once("back-after-a-week");if(days>=30)once("back-after-a-month");
 const t=new Date(),w=ROUNDS.find(r=>when(r[0])<=t&&t<when(r[1])&&!r[3].every(c=>c==="State racing"));
 if(w&&!v.weekends.includes(w[0])){v.weekends.push(w[0]);tally("race-weekend-"+v.weekends.length,true)}
@@ -756,10 +769,13 @@ addEventListener("hashchange",seenPage);addEventListener("error",e=>tally("error
 if(COUNT){$("privacy").hidden=false;$("countMe").checked=!load("nocount",false);$("countMe").onchange=e=>save("nocount",!e.target.checked)}
 /* install and offline use, on the public site only */
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")&&document.querySelector("link[rel=manifest]")&&self===top)navigator.serviceWorker.register("sw.js").catch(()=>{});
-let ask=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("install").hidden=false});
-addEventListener("appinstalled",()=>{tally("installed",true);$("install").hidden=true});
-$("installBtn").onclick=()=>{if(ask){ask.prompt();ask=null;$("install").hidden=true}};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;getShow()});
+addEventListener("appinstalled",()=>{tally("installed",true);gotApp()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-get]");
+if(e.target.closest("[data-later]")){save("getLater",true);getShow()}
+else if(b){tally("get-app",true);if(ask){ask.prompt();ask=null;return}
+const how=b.closest(".get,#install").querySelector(".how");how.innerHTML=getSteps();how.hidden=!how.hidden;b.setAttribute("aria-expanded",!how.hidden)}});
+if(inApp())gotApp();else getShow();
 route();seenPage();comeback();
 </script>
 </body></html>
