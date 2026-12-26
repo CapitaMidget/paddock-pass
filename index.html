@@ -576,11 +576,14 @@ const starHit=(card,n,name,f)=>`<div class="hit${f?" f":""}">${card}<button clas
 const hit=(c,i,sub)=>{const n=c+"|"+C[c][i].name;return starHit(driverCard(c,i,sub),n,C[c][i].name,fav.includes(n))};
 const hit12=n=>starHit(card12(n),B12+"|"+n,n,fav.includes(B12+"|"+n));
 /* before anything is typed: drivers racing at the event at the top of Home, so a star here shows up there */
-function suggest(){const n=coming()[0];if(!n)return"";const out=[];
-seen(n).forEach(c=>{if(c===B12){const all=[...new Set(ev12.entries.flatMap(e=>e[4]))],here=all.map(known).filter(Boolean).sort((a,b)=>(a[0]!=="Supercars")-(b[0]!=="Supercars")||a[1]-b[1]);
-out.push(...all.filter(n=>n==="Valentino Rossi"&&!known(n)).map(hit12),...here.slice(0,7).map(([k,i])=>hit(k,i,`<span class="m">12 Hour: ${seat12(C[k][i].name)}</span>`)))}
-else if(!seen(n).includes(B12))out.push(...C[c].slice(0,5).map((d,i)=>hit(c,i,`<span class="m">${c} · ${ord(i+1)} in 2026</span>`)))});
-return out.length?`<h2>Racing next at ${n[2]===B12?"the "+B12:n[2]}</h2>${out.join("")}`:""}
+let whole=new Set();
+function suggest(){const n=coming()[0];if(!n)return"";const big=seen(n).includes(B12);let h=`<h2>Racing next at ${n[2]===B12?"the "+B12:n[2]}</h2>`;
+if(big){const all=[...new Set(ev12.entries.flatMap(e=>e[4]))],top=n=>n==="Valentino Rossi"||(known(n)||[])[0]==="Supercars",rank=n=>known(n)?known(n)[1]:-1;
+/* shown with their 12 Hour car number; a driver with a page here still opens it */
+const one=n=>{const k=known(n),key=k?k[0]+"|"+C[k[0]][k[1]].name:B12+"|"+n,card=card12(n).replace("Bathurst 12 Hour · ","");return starHit(k?card.replace("data-t12",`data-c="${k[0]}" data-i="${k[1]}"`):card,key,n,fav.includes(key))};
+return h+`<p class="m">All ${all.length} drivers named so far. More are added as teams announce them.</p>`+all.filter(top).sort((a,b)=>rank(a)-rank(b)).map(one).join("")+"<h2>Also entered</h2>"+all.filter(n=>!top(n)).map(one).join("")}
+const list=seen(n).filter(c=>C[c].length);if(!list.length)return"";
+return h+list.map(c=>(list.length>1?`<h2>${c}</h2>`:"")+C[c].slice(0,whole.has(c)?undefined:5).map((d,i)=>hit(c,i,`<span class="m">${c} · ${ord(i+1)} in 2026</span>`)).join("")+(C[c].length>5&&!whole.has(c)?`<button class="card go" data-whole="${c}">All ${C[c].length} ${c} drivers ›</button>`:"")).join("")}
 function search(){const q=$("q").value.trim().toLowerCase();if(!q){$("hits").innerHTML='<p class="m">Type a driver\'s name, a car number or a series. Tap a star to follow a driver.</p>'+suggest();return}
 const hits=[];Object.keys(C).forEach(c=>{if(c.toLowerCase().includes(q))hits.push(card(c))});
 Object.keys(C).forEach(c=>C[c].forEach((d,i)=>{if(d.name.toLowerCase().includes(q)||(d.num&&d.num===q.replace("#","")))hits.push(hit(c,i,`<span class="m">${c}</span>`))}));
@@ -588,7 +591,7 @@ new Set(ev12.entries.flatMap(e=>e[4])).forEach(n=>{if(n.toLowerCase().includes(q
 $("hits").innerHTML=hits.slice(0,30).join("")||"<p>No series or driver found.</p>"}
 $("q").oninput=search;
 const openHit=e=>{if(e.target.closest("[data-t12]")){go12();return}if(e.target.closest("[data-star]")){pickDriver();return}const b=e.target.closest("[data-c]");if(b)go(b.dataset.i===undefined?toSeries(b.dataset.c):toDriver(b.dataset.c,+b.dataset.i))};
-$("search").onclick=e=>{const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}else openHit(e)};
+$("search").onclick=e=>{const w=e.target.closest("[data-whole]");if(w){const y=scrollY;whole.add(w.dataset.whole);search();scrollTo(0,y);return}const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}else openHit(e)};
 /* from "Star a driver": opens search without the keyboard, so the suggested drivers can be seen */
 let browsing=false;
 const pickDriver=()=>{$("q").value="";browsing=true;go("find")};
