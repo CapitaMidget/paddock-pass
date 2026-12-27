@@ -21,17 +21,18 @@ def fold(line):
         out, size = out + char, size + n
     return out
 
-def calendar(first, end, venue, series):
+def calendar(first, end, venue, series, names):
     name = f"{first}-{slug(venue)}"
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paddock Pass//Race weekends//EN", "BEGIN:VEVENT",
              f"UID:{name}@paddock-pass", "DTSTAMP:20270101T000000Z", f"DTSTART;VALUE=DATE:{first}", f"DTEND;VALUE=DATE:{end}",
-             f"SUMMARY:{escape('Race weekend: ' + venue)}", f"LOCATION:{escape(venue)}", f"DESCRIPTION:{escape(', '.join(series))}",
+             f"SUMMARY:{escape('Race weekend: ' + names.get(first + '|' + venue, venue))}", f"LOCATION:{escape(venue)}", f"DESCRIPTION:{escape(', '.join(series))}",
              "TRANSP:TRANSPARENT", "END:VEVENT", "END:VCALENDAR"]
     return name + ".ics", "\r\n".join(map(fold, lines)) + "\r\n"
 
 if __name__ == "__main__":
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
+    names = load(pattern=r"^const NAMED=(\{.*\});$")
     for weekend in load():
-        name, text = calendar(*weekend)
+        name, text = calendar(*weekend, names)
         (folder / name).write_bytes(text.encode())
