@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paddock Pass</title>
+<title>Paddock PI</title>
 <meta name="claude:search" content="A prototype motorsport tracker for Australian fans, covering Supercars and its support series plus Improved Production. See a countdown to the next race weekend, read 2026 ladders, open driver pages, star favourite series and drivers and check 2027 race dates and news. Replay 2026 races with two key points on who to watch, and see each race result. Slanted racing numbers, full-colour series panels and drawn race cars.">
 <meta name="description" content="Australian motorsport and its support races: what's on next, who to watch, ladders and results. Free, no sign-up.">
-<meta property="og:type" content="website"><meta property="og:title" content="Paddock Pass"><meta property="og:description" content="Australian motorsport and its support races: what's on next, who to watch, ladders and results. Free, no sign-up."><meta property="og:url" content="https://capitamidget.github.io/paddock-pass/"><meta property="og:image" content="https://capitamidget.github.io/paddock-pass/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Paddock PI"><meta property="og:description" content="Australian motorsport and its support races: what's on next, who to watch, ladders and results. Free, no sign-up."><meta property="og:url" content="https://capitamidget.github.io/paddock-pass/"><meta property="og:image" content="https://capitamidget.github.io/paddock-pass/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2c4a7c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@ button{cursor:pointer}button:disabled{opacity:.5}
 #top{position:sticky;top:0;z-index:5;background:var(--s);color:#fff;padding-top:env(safe-area-inset-top,0px)}
 #top>div{max-width:560px;margin:auto;height:50px;display:flex;align-items:center;padding:0 4px 0 16px}
 #top>div:has(#back:not([hidden])){padding-left:2px}
-#top h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:700;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .ttl{flex:1;min-width:0}#top h1{line-height:1.15}#tag{margin:0;padding-bottom:7px;font-size:13px;line-height:1.2;color:#fff}#top h1{margin:0;font-size:24px;font-weight:700;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top button{width:46px;height:46px;padding:11px;border:0;background:none;color:#fff}
 #top :focus-visible,.band :focus-visible,.hero :focus-visible{outline-color:#fff;outline-offset:-3px}
 #starSeries[aria-pressed=true]{color:var(--hi)}
@@ -255,7 +255,7 @@ var hostTheme=document.documentElement.dataset.theme;function setTheme(t){var d=
 try{setTheme(JSON.parse(localStorage.getItem("theme")))}catch(e){}</script></head><body>
 <header id="top"><div>
 <button id="back" aria-label="Back" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-<h1 id="title">Paddock Pass</h1>
+<div class="ttl"><h1 id="title">Paddock PI</h1><p id="tag">Who to watch, and why it matters</p></div>
 <button id="starSeries" aria-pressed="false" hidden></button>
 <button id="goFind" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </div></header>
@@ -269,7 +269,7 @@ try{setTheme(JSON.parse(localStorage.getItem("theme")))}catch(e){}</script></hea
 <section id="wkend" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><div id="allcards"></div></section>
-<section id="settings" hidden><h2>Settings</h2><h2 id="lookH">Light or dark</h2><nav id="look" aria-labelledby="lookH"><button data-look="">Phone</button><button data-look="light">Light</button><button data-look="dark">Dark</button></nav><p class="m">Phone follows your phone's own light or dark setting.</p><h2>Your Home page</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="install" hidden><h2>Put it on your phone</h2><p class="m">Opens from your home screen, so you don't need the link. It also opens with poor signal, showing the last results it loaded.</p><button class="card go" data-get aria-expanded="false">Get the app</button><div class="how" hidden></div></div><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><div id="privacy" hidden><h2>Visitor counting</h2><p class="m">We count visits, pages opened, and taps on things like stars and tickets, so we know what fans use. The counting service, GoatCounter, also notes the browser, screen size and rough location. No name, account or cookie is used. Your phone remembers when you first visited, so we can count how many people come back.</p><label class="pick"><input type="checkbox" id="countMe"><span>Count my visits</span></label></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup, V8 SuperUtes, Trans Am, GT World Challenge, GT4 Australia, Aussie Racing Cars, TA2 and Formula Ford, the Bathurst 12 Hour, and the 2027 entry lists, come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
+<section id="settings" hidden><h2>Settings</h2><h2 id="lookH">Light or dark</h2><nav id="look" aria-labelledby="lookH"><button data-look="">Phone</button><button data-look="light">Light</button><button data-look="dark">Dark</button></nav><p class="m">Phone follows your phone's own light or dark setting.</p><h2>Your Home page</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="install" hidden><h2>Put it on your phone</h2><p class="m">Opens from your home screen, so you don't need the link. It also opens with poor signal, showing the last results it loaded.</p><button class="card go" data-get aria-expanded="false">Get the app</button><div class="how" hidden></div></div><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><div id="privacy" hidden><h2>Visitor counting</h2><p class="m">We count visits, pages opened, and taps on things like stars and tickets, so we know what fans use. The counting service, GoatCounter, also notes the browser, screen size and rough location. No name, account or cookie is used. Your phone remembers when you first visited, so we can count how many people come back.</p><label class="pick"><input type="checkbox" id="countMe"><span>Count my visits</span></label></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup, V8 SuperUtes, Trans Am, GT World Challenge, GT4 Australia, Aussie Racing Cars, TA2 and Formula Ford, the Bathurst 12 Hour, and the 2027 entry lists, come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock PI is a prototype and not an official app.</p></section>
 <section id="profile" hidden></section>
 <section id="round" hidden></section>
 <div id="cat" hidden>
@@ -743,12 +743,12 @@ const card=(c,cls="")=>{const sub=R[c].card;return `<button class="ser" style="-
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
 function page(p){["favs","all","settings","cat","profile","round","event","track","calendar","wkend","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
-$("share").hidden=["favs","search","settings","event"].includes(p);$("share").textContent=p==="day"?"Share Paddock Pass with a friend":"Share this page";
+$("share").hidden=["favs","search","settings","event"].includes(p);$("share").textContent=p==="day"?"Share Paddock PI with a friend":"Share this page";
 const s=p==="cat"||p==="profile"||p==="round";
 document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
 document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
-$("title").textContent=s?(isIP(cat)?"Improved Production":cat===SS?"Sportscars and Sedans":root(cat)):"Paddock Pass";
-$("back").hidden=!(s||["search","event","track","calendar","wkend"].includes(p));
+$("title").textContent=s?(isIP(cat)?"Improved Production":cat===SS?"Sportscars and Sedans":root(cat)):"Paddock PI";
+$("tag").hidden=p!=="day";$("back").hidden=!(s||["search","event","track","calendar","wkend"].includes(p));
 $("starSeries").hidden=p!=="cat";if(p==="cat")seriesStar();
 if(p==="settings")document.querySelectorAll("#picks input").forEach(x=>x.checked=mine.includes(x.value));
 if(p==="favs")favourites();
@@ -978,7 +978,7 @@ const coming=()=>ROUNDS.filter(r=>when(r[1])>new Date()&&seen(r).length&&!(anySe
 /* shares the public address of the page, or copies it where the phone has no share menu */
 const SITE="https://capitamidget.github.io/paddock-pass/";
 $("share").onclick=async()=>{const h=here(),b=$("share"),url=SITE+(h==="home"?"":"#"+h);tally("share",true);
-try{if(navigator.share){await navigator.share({title:"Paddock Pass",url});return}}catch(e){if(e.name==="AbortError")return}
+try{if(navigator.share){await navigator.share({title:"Paddock PI",url});return}}catch(e){if(e.name==="AbortError")return}
 try{await navigator.clipboard.writeText(url);b.textContent="Link copied"}catch{b.textContent=url}};
 /* "Get the app": one tap where the browser can install, otherwise the steps for that phone. Public site only, as the private copy can't be installed */
 let ask=null;
@@ -986,7 +986,7 @@ const UA=navigator.userAgent;
 const inApp=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const canGet=()=>!!document.querySelector("link[rel=manifest]")&&!inApp()&&!!(ask||APPLE||/Android/.test(UA));
 function getSteps(){if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|Snapchat|TikTok|musical_ly|; wv\)/.test(UA))return`<p>This page is open inside another app. Open its menu and choose "Open in ${APPLE?"Safari":"Chrome"}" or "Open in browser". Then tap Get the app again.</p>`;
-return APPLE?"<ol><li>Tap Share, the square with an arrow. If you can't see it, open the browser's menu first.</li><li>Choose Add to Home Screen.</li><li>Open Paddock Pass from your home screen, then star your drivers there. Stars from this page don't carry over on iPhone or iPad.</li></ol>":"<ol><li>Open your browser's menu, usually three dots or lines in a corner.</li><li>Choose Install app or Add to Home screen.</li><li>Open Paddock Pass from your home screen.</li></ol>"}
+return APPLE?"<ol><li>Tap Share, the square with an arrow. If you can't see it, open the browser's menu first.</li><li>Choose Add to Home Screen.</li><li>Open Paddock PI from your home screen, then star your drivers there. Stars from this page don't carry over on iPhone or iPad.</li></ol>":"<ol><li>Open your browser's menu, usually three dots or lines in a corner.</li><li>Choose Install app or Add to Home screen.</li><li>Open Paddock PI from your home screen.</li></ol>"}
 const getBar=()=>canGet()&&!load("gotApp",false)&&!load("getLater",false)?`<div class="get"><div><button data-get aria-expanded="false"><img src="icon-192.png" alt=""><span><b>Get the app</b><span class="m">Free, and no link to find each time</span></span></button><button data-later aria-label="Hide this">×</button></div><div class="how" hidden></div></div>`:"";
 function getShow(){$("install").hidden=!canGet();const old=document.querySelector("#day .get");if(!$("day").hidden&&!!old!==!!getBar())raceDay()}
 function gotApp(){save("gotApp",true);ask=null;getShow()}

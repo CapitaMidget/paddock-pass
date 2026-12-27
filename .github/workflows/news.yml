@@ -1,4 +1,4 @@
-name: Publish Paddock Pass
+name: Publish Paddock PI
 on:
   push:
     branches: [main]

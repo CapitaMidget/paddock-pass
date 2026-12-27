@@ -23,7 +23,7 @@ def fold(line):
 
 def calendar(first, end, venue, series, names):
     name = f"{first}-{slug(venue)}"
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paddock Pass//Race weekends//EN", "BEGIN:VEVENT",
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Paddock PI//Race weekends//EN", "BEGIN:VEVENT",
              f"UID:{name}@paddock-pass", "DTSTAMP:20270101T000000Z", f"DTSTART;VALUE=DATE:{first}", f"DTEND;VALUE=DATE:{end}",
              f"SUMMARY:{escape('Race weekend: ' + names.get(first + '|' + venue, venue))}", f"LOCATION:{escape(venue)}", f"DESCRIPTION:{escape(', '.join(series))}",
              "TRANSP:TRANSPARENT", "END:VEVENT", "END:VCALENDAR"]

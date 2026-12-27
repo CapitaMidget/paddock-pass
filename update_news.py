@@ -23,7 +23,7 @@ def parse(xml):
     return items[:10]
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "PaddockPass/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "PaddockPI/0.1"})
     return urllib.request.urlopen(req, timeout=30).read()
 
 def live_news():
