@@ -240,6 +240,7 @@ main tr:last-child td{border-bottom:0}td,th{padding:12px 14px}
 .tix{color:var(--accent);font-weight:600;text-decoration:none}.dates .tix{margin:-12px 0 -12px auto;flex:none;padding:14px 0 14px 8px;font-size:15px}
 .nextup{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px;margin:-2px 0 14px}.nextup b{font-weight:600;color:var(--fg)}.nextup .tix{flex:none;padding:12px 0 11px}
 .dates{list-style:none;margin:0;padding:0 16px;background:var(--card);border-radius:14px}.dates li{display:flex;align-items:center;gap:12px;padding:12px 0}.dates li+li{border-top:1px solid var(--line)}
+.cal27 button{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.cal27 b{margin-left:auto;color:var(--mute)}.cal27 .name,.cal27 .m{display:block}
 .dates .dt{flex:none;width:72px;font:600 17px/1.15 Barlow,system-ui,sans-serif}.dates .dt small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
 #newslist{background:var(--card);border-radius:14px;padding:0 16px}#newslist .card{padding:14px 0;margin:0;background:none;border:0;border-radius:0}#newslist .card+.card{border-top:1px solid var(--line)}
 #newslist .card b{font-weight:600;line-height:1.3}#newslist .card:first-child b{font:700 24px/1.12 var(--head)}#newslist .card .m{display:block;margin-top:4px}#newslist>p{border-top:1px solid var(--line);margin:0;padding:12px 0}
@@ -255,11 +256,12 @@ main a:not([class]){color:var(--accent)}
 <button id="goFind" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 </div></header>
 <main>
-<section id="search" hidden><input id="q" type="search" placeholder="Search a driver, team, series or number" autocomplete="off" aria-label="Search a driver, team, series or number"><div id="hits"></div></section>
+<section id="search" hidden><input id="q" type="search" placeholder="Search a driver, team, track or series" autocomplete="off" aria-label="Search a driver, team, track, series or car number"><div id="hits"></div></section>
 <section id="favs" hidden><h2>Favourites</h2><div id="favlist"></div></section>
 <section id="day" hidden></section>
 <section id="event" hidden></section>
 <section id="track" hidden></section>
+<section id="calendar" hidden></section>
 <section id="news" hidden><h2>News</h2><div id="newslist"></div></section>
 <section id="all" hidden><div id="allcards"></div></section>
 <section id="settings" hidden><h2>Settings</h2><details id="myseries"><summary>Homepage editor</summary><p class="m">Choose which series show on your Home page. They also show in Favourites and first in Categories.</p><div id="picks"></div></details><div id="install" hidden><h2>Put it on your phone</h2><p class="m">Opens from your home screen, so you don't need the link. It also opens with poor signal, showing the last results it loaded.</p><button class="card go" data-get aria-expanded="false">Get the app</button><div class="how" hidden></div></div><div id="example" hidden><h2>Race day example</h2><p class="m">On a race weekend, Home changes to show what's on and who to watch. Pick a day from Adelaide 2026 to see it.</p><label for="demo">Day</label><select id="demo"></select></div><div id="privacy" hidden><h2>Visitor counting</h2><p class="m">We count visits, pages opened, and taps on things like stars and tickets, so we know what fans use. The counting service, GoatCounter, also notes the browser, screen size and rough location. No name, account or cookie is used. Your phone remembers when you first visited, so we can count how many people come back.</p><label class="pick"><input type="checkbox" id="countMe"><span>Count my visits</span></label></div><h2>About the data</h2><p>Standings are the 2026 totals, and each page names its source. Improved Production NSW is not final yet. News updates by itself every few hours. Results, standings and dates are added by hand.</p><p>2026 race results for Supercars, Super2, Carrera Cup, GR Cup, V8 SuperUtes, Trans Am, GT World Challenge, GT4 Australia, Aussie Racing Cars, TA2 and Formula Ford, the Bathurst 12 Hour, and the 2027 entry lists, come from <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/2026_Supercars_Championship">Wikipedia</a> contributors and are reused under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p>Paddock Pass is a prototype and not an official app.</p></section>
@@ -572,13 +574,28 @@ const flag=t.start?`<path d="M0-9V9" transform="translate(${t.start[0]} ${t.star
 return`<svg class="tmap" viewBox="-14 0 426 ${t.h}" role="img" aria-label="Map of ${t.name}.${t.spots.length?" Passing spots: "+t.spots.map((q,i)=>`${i+1}, ${q[3]}`).join("; "):""}"><path d="${t.line}" fill="none" stroke="var(--fg)" stroke-width="7" stroke-linejoin="round"/><path d="${t.brake}" fill="none" stroke="#d8323c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${t.arrows.map(([x,y,a])=>`<path d="M-8 7 0-8 8 7Z" transform="translate(${x} ${y}) rotate(${a})" fill="var(--card)" stroke="var(--fg)" stroke-width="1.5"/>`).join("")}${flag}${(t.straights||[]).map(([x,y,n,a])=>`<text class="s" x="${x}" y="${y}" text-anchor="middle" transform="rotate(${a} ${x} ${y})">${n}</text>`).join("")}${t.names.map(([x,y,n,d])=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--card)" stroke="var(--fg)" stroke-width="1.5"/>`+put("",n,d.length?d:[x+(d===2?8:d*10),y+(d===2?-10:d?4:20),anchor(d)])).join("")}${t.spots.map(([x,y,d,n])=>put("b",n,d.length?d:[x+d*17,y+(d?5:29),anchor(d)])).join("")}${t.spots.map(pin).join("")}<g transform="translate(${t.north||[24,t.h-26]})"><path d="M0-13 6 6 0 2-6 6Z" fill="var(--mute)"/><text x="0" y="19" text-anchor="middle">N</text></g></svg>`}
 function trackProf(t){const y=x=>{const p=t.prof.match(/[\d.]+/g).map(Number);for(let i=2;i<p.length;i+=2)if(p[i]>=x)return p[i-1]+(p[i+1]-p[i-1])*(x-p[i-2])/(p[i]-p[i-2]||1);return p[p.length-1]};
 return`<svg class="tmap" viewBox="-8 -14 376 140" role="img" aria-label="Height around one lap: low at Hell Corner, highest at the top of the mountain, lowest at the end"><path d="${t.prof}L360 112 0 112Z" fill="#2f7a5f" opacity=".28"/><path d="${t.prof}" fill="none" stroke="#2f7a5f" stroke-width="3" stroke-linejoin="round"/>${t.marks.map(([m,n,up])=>{const x=m/t.lap*360,h=y(x);return`<path d="M${x} ${h}V112" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${x}" cy="${h}" r="4" fill="#2f7a5f" stroke="var(--card)" stroke-width="1.5"/><text x="${m?x:-4}" y="${n==="The Chase"||!m?h-10:h-9}" text-anchor="${m?(up?(x>200?"start":"end"):"middle"):"start"}">${n}</text>`}).join("")}</svg>`}
+/* one race weekend: when, how soon, who races, and links */
+const soon=r=>{const d=Math.ceil((when(r[0])-new Date())/864e5);return d>0?d===1?"Tomorrow":`In ${d} days`:"On now"};
+const weekendCard=r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])} · ${soon(r)}</span>${chips(r[3])}<div class="links">${tixLink(r)}${calLink(r)}</div></span></div>`;
 function trackPage(k){const t=TRACKS[k];if(!t){page("day");return}const on=ROUNDS.filter(r=>t.at.test(r[2])&&when(r[1])>new Date()),top=on[0]?on[0][3]:["Supercars"];
 $("track").innerHTML=`<div class="hero"><div class="scene">${scene(top,on[0]?on[0][2]:"")}<div><p>${t.place}</p><h2>${t.name}</h2></div></div><div class="stats">${t.stats.map(([a,b])=>`<div><span class="num">${a}</span><span class="m">${b}</span></div>`).join("")}</div></div><p>${t.intro}</p>
+<h2>Racing next here</h2>${on.length?weekendCard(on[0]):"<p>No more racing is listed here for 2027.</p>"}<button class="card go" data-calendar>Full 2027 calendar ›</button>
 ${t.nomap?`<p class="m">${t.nomap}</p>`:`<h2>The lap</h2>${trackMap(t)}<p class="m">${t.spots.length?"Red marks the braking zones where most passing happens. ":""}${t.start&&!t.prof?"The start line is approximate. ":""}${t.note||""}</p>`}
 <h2>Passing Opportunities</h2>${t.none?`<p>${t.none}</p>`:""}${t.spots.map(([,,,n,sub,x],i)=>`<div class="say spot"><i>${i+1}</i><div><b>${n}</b><span class="m">${sub}</span><p>${x}</p></div></div>`).join("")}${t.hard?`<div class="say spot"><i class="no">✕</i><div><b>${t.hard[0]}</b><span class="m">Hardest place to pass</span><p>${t.hard[1]}</p></div></div>`:""}
 ${t.prof?`<h2>Up and over</h2>${trackProf(t)}<p class="m">Height around one lap, stretched so the hills stand out.</p>`:""}
-${on.length?`<h2>Racing here in 2027</h2>${on.map(r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(r[3])}<div class="links">${tixLink(r)}${calLink(r)}</div></span></div>`).join("")}`:""}
+${on.length>1?`<h2>More racing here in 2027</h2>${on.slice(1).map(weekendCard).join("")}`:""}
 <p class="m">${t.src}${t.nomap?"":t.mit?' Lap line from <a href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener">f1-circuits</a> by Tomislav Bacinger, MIT licence.':' Lap line © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License.'}${t.prof?" Terrain © Commonwealth of Australia (Geoscience Australia) 2017, and SRTM data courtesy of the U.S. Geological Survey, via Mapzen.":""}</p>`;page("track")}
+/* search: a track by its name, place, state, or a name people still use for it */
+const STATES={NSW:"new south wales",Vic:"victoria",Qld:"queensland",SA:"south australia",WA:"western australia",Tas:"tasmania",NT:"northern territory",NZ:"new zealand"};
+const ALIAS={bathurst:"the mountain mt panorama",sydney:"smp eastern creek",wanneroo:"barbagallo carco",oneraceway:"wakefield park",darwin:"hidden valley",ipswich:"qr willowbank paperclip",townsville:"reid park",goldcoast:"surfers",christchurch:"ruapuna euromarque",taupo:"taupo",adelaide:"parklands",bend:"tailem bend",phillip:"pi",calder:"thunderdome",albert:"grand prix"};
+const trackWords=k=>{const t=TRACKS[k],st=t.place.split(", ").pop();return words(`${t.name} ${t.place} ${STATES[st]||""} ${ALIAS[k]||""} track circuit`)};
+const trackCard=k=>{const t=TRACKS[k],n=ROUNDS.find(r=>t.at.test(r[2])&&when(r[1])>new Date());return`<button class="card" data-track="${k}"><span><span class="name">${t.name}</span><span class="m" style="display:block">${t.place}</span><span class="m" style="display:block">${n?`Next: ${span(n[0],n[1])}`:"No more 2027 racing listed"}</span></span><b style="margin-left:auto;color:var(--accent)">Guide ›</b></button>`};
+const trackHits=q=>{const w=words(q).trim();return w.length<2?[]:Object.keys(TRACKS).filter(k=>w.split(" ").every(x=>(" "+trackWords(k)).includes(" "+x)))};
+/* every weekend we have dates for, month by month */
+let calAll=true;
+function calendar(){const some=!anySeries(),on=ROUNDS.filter(r=>when(r[1])>new Date()&&(calAll||!some||seen(r).length)),months=[...new Set(on.map(r=>r[0].slice(0,6)))],tbc=calAll||!some||mine.includes("State Racing")?SCH["State Racing"][1].filter(x=>/day to come/.test(x[1])):[];
+$("calendar").innerHTML=`<h2>2027 calendar</h2>${some?`<nav><button data-calall="1" aria-pressed="${calAll}">Everything</button><button data-calall="" aria-pressed="${!calAll}">My series</button></nav>`:""}<p class="m">${on.length} race weekends still to come. Tap one to see the track.</p>`+months.map(m=>`<h2>${when(m+"01").toLocaleDateString("en-AU",{month:"long"})}</h2><ol class="dates cal27">${on.filter(r=>r[0].startsWith(m)).map(r=>{const e=when(r[1]);e.setDate(e.getDate()-1);const a=when(r[0]),same=a.getMonth()===e.getMonth();return`<li><button data-track="${trackAt(r[2])}"><span class="dt">${a.getDate()}–${e.getDate()}<small>${same?a.toLocaleDateString("en-AU",{month:"short"}):"to "+e.toLocaleDateString("en-AU",{month:"short"})}</small></span><span><span class="name">${r[2]}</span><span class="m">${soon(r)}</span>${chips(calAll||!some?r[3]:seen(r))}</span><b>›</b></button></li>`}).join("")}</ol>`).join("")+`<p class="m">${tbc.length?`Also planned, with the day still to come: ${tbc.map(([d,v])=>`State Racing at ${v.replace(/ \(.*/,"")} in ${({Jun:"June",Oct:"October"})[d]||d}`).join(", and ")}. `:""}State Racing dates are provisional. Dates can change, so check with the organiser before you travel.</p>`;page("calendar")}
+$("calendar").onclick=e=>{const b=e.target.closest("[data-calall]");if(b){calAll=!!b.dataset.calall;const y=scrollY;calendar();scrollTo(0,y)}};
 /* end track guides */
 /* the 12 Hour starts before sunrise: first light and headlights */
 const dawn=id=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1a3a"/><stop offset=".4" stop-color="#3a4a86"/><stop offset=".6" stop-color="#b8625f"/><stop offset=".8" stop-color="#f2b07c"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient><linearGradient id="${id}h"><stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>`;
@@ -666,14 +683,14 @@ $("ladder").innerHTML='<div class="cols" aria-hidden="true"><span>Driver</span><
 return (cut&&i===cut?`<li class="cut"><b>Finals</b> The ${cut} drivers above raced for the title. Their points were reset for the Finals, so they can't be compared with the season points below.</li>`:"")+`<li class="row${f?" f":""}${i||!lead?"":" lead"}" style="--w:${Math.max(0,d.pts/(lead||1)*100).toFixed(1)}%"><button class="open" data-p="${i}"><span class="num pos">${co?"":posOf(cat,i)||"–"}</span>${plate(d,cat)}<span class="who"><span class="name">${d.name}</span><span class="m">${d.team}</span>${note?`<span class="m"><strong>${note}</strong></span>`:""}</span><span class="pts">${co?`<span class="num">${coPlace(d,2)}</span><span class="m">Bathurst</span>`:`<span class="num">${d.pts}</span>${d.pos===""?"":cut&&i>=cut?`<span class="m">${i===cut?"points":"−"+(D[cut].pts-d.pts)}</span>`:`<span class="m">${lead-d.pts?"−"+(lead-d.pts):i?"Level":"Leader"}</span>`}`}</span></button><button class="star" data-n="${key(d)}" aria-label="Favourite ${d.name}" aria-pressed="${f}">${STAR}</button></li>`}).join("")+`</ol><p class="m">Tap a driver for their page, or the star to add a favourite. ${R[cat].src}</p>`;}
 const card=(c,cls="")=>{const sub=R[c].card;return `<button class="ser" style="--c:${col(c)}" data-c="${c}"><span class="name">${c}</span><span class="m">${sub.replace(": ",":<br>")}</span>${art(c)}${cls||mine.includes(c)?STAR:""}</button>`};
 const driverCard=(c,i,sub,cls="")=>{const d=C[c][i];return `<button class="card ${cls}" data-c="${c}" data-i="${i}">${plate(d,c)}<span><span class="name">${d.name}</span>${sub}</span></button>`};
-function page(p){["favs","all","settings","cat","profile","round","event","track","search","day","news"].forEach(x=>$(x).hidden=x!==p);
+function page(p){["favs","all","settings","cat","profile","round","event","track","calendar","search","day","news"].forEach(x=>$(x).hidden=x!==p);
 [["goDay","day"],["goFind","search"],["goNews","news"],["goFav","favs"],["goAll","all"],["goSet","settings"]].forEach(([b,v])=>$(b).setAttribute("aria-current",p===v?"page":"false"));
 $("share").hidden=["favs","search","settings","event"].includes(p);$("share").textContent=p==="day"?"Share Paddock Pass with a friend":"Share this page";
 const s=p==="cat"||p==="profile"||p==="round";
 document.documentElement.style.setProperty("--s",s?col(cat):"var(--navy)");
 document.querySelector("meta[name=theme-color]").content=s?col(cat):"#2c4a7c";
 $("title").textContent=s?(isIP(cat)?"Improved Production":cat===SS?"Sportscars and Sedans":root(cat)):"Paddock Pass";
-$("back").hidden=!(s||p==="search"||p==="event");
+$("back").hidden=!(s||["search","event","track","calendar"].includes(p));
 $("starSeries").hidden=p!=="cat";if(p==="cat")seriesStar();
 if(p==="settings")document.querySelectorAll("#picks input").forEach(x=>x.checked=mine.includes(x.value));
 if(p==="favs")favourites();
@@ -828,20 +845,22 @@ return!m?`<div class="card">${num?`<span class="plate">${num}</span>`:""}<span><
 function edits(a,b){let p2,p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1)}p2=p;p=c}return p[b.length]}
 /* spelling slips between a search and a name: every word typed must be close to a word in the name. 9 means no match */
 function slips(q,name){const ws=words(name).split(" ");let sum=0;for(const w of words(q).split(" ")){const max=w.length<4?0:w.length<7?1:2,d=Math.min(...ws.map(x=>x.startsWith(w)?0:edits(w,x)));if(!w||d>max)return 9;sum+=d}return sum}
-function search(){const q=$("q").value.trim().toLowerCase();if(!q){$("hits").innerHTML='<p class="m">Type a driver, team, car number or series. Tap a star to follow a driver.</p>'+suggest();return}
+function search(){const q=$("q").value.trim().toLowerCase();if(!q){$("hits").innerHTML='<p class="m">Type a driver, team, track, series or car number. Tap a star to follow a driver.</p><button class="card go" data-tracks>All '+Object.keys(TRACKS).length+' tracks ›</button><button class="card go" data-calendar>Full 2027 calendar ›</button>'+suggest();return}
 const hits=[],row=(name,m)=>{const sub=`<span class="m">${drives(name).map(x=>x.c).join(" · ")}</span>`;return m.i<0?starHit(card12(name).replace(/<span class="m">.*?<\/span>/,sub),B12+"|"+name,name,isFav(name)):hit(m.c,m.i,sub)};SERIES().forEach(c=>{if(c.toLowerCase().includes(q))hits.push(card(c))});
+const atTracks=trackHits(q).map(trackCard).join("");
 /* each driver comes up once, with every series they race; a number search opens the series that uses that number */
 const no=q.replace("#",""),people=new Map();Object.keys(C).forEach(c=>C[c].forEach(d=>people.set(plain(d.name),d.name)));ev12.entries.forEach(e=>e[4].forEach(n=>{if(!people.has(plain(n)))people.set(plain(n),n)}));
 people.forEach(name=>{const all=drives(name),byNo=all.find(x=>x.num&&x.num===no);if(!byNo&&!(plain(q)&&plain(name).includes(plain(q))))return;hits.push(row(name,byNo||mainDrive(name)))});
-let out=hits.slice(0,30).join("")+teamHits(q);
+let out=(atTracks?"<h2>Tracks</h2>"+atTracks+(hits.length?"<h2>Series and drivers</h2>":""):"")+hits.slice(0,30).join("")+teamHits(q);
 /* nothing matches exactly: allow for a slip or two in the spelling */
 if(!out){const near=[...people.values()].map(n=>[n,slips(q,n)]).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,8).map(([n])=>row(n,mainDrive(n))).join(""),ser=SERIES().filter(c=>slips(q,c)<9).map(c=>card(c)).join(""),t=teams().map(t=>[t.team,slips(q,t.team)]).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,3).map(([t])=>teamHits(t.toLowerCase())).join("");
-if(near||ser||t)out='<p class="m">Nothing is spelled exactly like that. Closest matches:</p>'+ser+near+t}
-$("hits").innerHTML=out||"<p>No driver, team or series found.</p>"}
+const tr=Object.keys(TRACKS).map(k=>[k,slips(q,trackWords(k))]).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).slice(0,4).map(([k])=>trackCard(k)).join("");
+if(near||ser||t||tr)out='<p class="m">Nothing is spelled exactly like that. Closest matches:</p>'+tr+ser+near+t}
+$("hits").innerHTML=out||"<p>No driver, team, track or series found.</p>"}
 $("q").oninput=search;
 const openHit=e=>{const m=e.target.closest("[data-d12]");if(m){go(driverPage(B12,m.dataset.d12));return}if(e.target.closest("[data-t12]")){go12();return}if(e.target.closest("[data-star]")){pickDriver();return}const b=e.target.closest("[data-c]");if(b)go(b.dataset.i===undefined?toSeries(b.dataset.c):toDriver(b.dataset.c,+b.dataset.i))};
 const tapStar=e=>{const s=e.target.closest("[data-n]");if(!s)return false;const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f);return true};
-$("search").onclick=e=>{const w=e.target.closest("[data-whole]");if(w){const y=scrollY;whole.add(w.dataset.whole);search();scrollTo(0,y);return}if(!tapStar(e))openHit(e)};
+$("search").onclick=e=>{if(e.target.closest("[data-tracks]")){$("q").value="track";search();scrollTo(0,0);return}const w=e.target.closest("[data-whole]");if(w){const y=scrollY;whole.add(w.dataset.whole);search();scrollTo(0,y);return}if(!tapStar(e))openHit(e)};
 /* from "Star a driver": opens search without the keyboard, so the suggested drivers can be seen */
 let browsing=false;
 const pickDriver=()=>{$("q").value="";browsing=true;go("find")};
@@ -925,6 +944,7 @@ h+=sooner(n)+`<div class="hero"><div class="scene tall${placeAt(n[2])?" at":""}"
 else h+="<p>No 2027 dates are loaded for your series yet.</p>";
 h+=any?'<button class="card" data-pick><span><span class="name">Choose your series ›</span><span class="m">Home will then show only the racing you follow.</span></span></button>':"<h2>My series</h2>"+picked.map(c=>card(c)).join("")+'<button class="link" data-pick>Edit homepage ›</button>';
 if(left.length>1)h+="<h2>Coming up</h2>"+left.slice(1,4).map(r=>`<div class="card"><span><span class="name">${r[2]}</span><span class="m">${span(r[0],r[1])}</span>${chips(seen(r))}<div class="links">${tixLink(r)}${calLink(r)}${trackBtn(r[2],"tix")}</div></span></div>`).join("");
+h+='<button class="card go" data-calendar>Full 2027 calendar ›</button>';
 $("day").innerHTML=h}
 function news(){$("newslist").innerHTML=NEWS.filter(x=>/^https:\/\//.test(x[3])).map(([d,t,src,u],i)=>`<a class="card" target="_blank" rel="noopener" href="${esc(u)}"><span><b>${esc(t)}</b><span class="m">${esc(src)}${d==="2027"?"":" · "+esc(d)} ›</span></span></a>`).join("")+`<p class="m">${esc(newsNote)}</p>`}
 let newsAt=0;
@@ -947,7 +967,7 @@ $("ladder").onclick=e=>{const p=e.target.closest("[data-p]");if(p){go(toDriver(c
 const s=e.target.closest("[data-n]");if(s){const f=setFav(s.dataset.n);s.setAttribute("aria-pressed",f);s.parentElement.classList.toggle("f",f)}};
 const byNum=b=>go(toDriver(b.dataset.c,C[b.dataset.c].findIndex(d=>d.id===b.dataset.num)));
 $("event").onclick=e=>{const a=e.target.closest("[data-all]"),n=e.target.closest("[data-num]");if(a){evAll=!!a.dataset.all;const y=scrollY;eventPage(here().slice(6));scrollTo(0,y)}else if(n)byNum(n)};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-track]");if(b)go("track-"+b.dataset.track)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-track]");if(b)go("track-"+b.dataset.track);else if(e.target.closest("[data-calendar]"))go("calendar")});
 $("day").onclick=e=>{const t=e.target,n=t.closest("[data-num]"),v=t.closest("[data-ev]");if(t.closest("[data-demo-off]")){demo=-1;$("demo").value="-1";raceDay()}else if(n)byNum(n);else if(v)go("event-"+v.dataset.ev);else if(t.closest("[data-sup]"))goSup(t.closest("[data-sup]").dataset.sup);else if(t.closest("[data-go]"))go(t.closest("[data-go]").dataset.go);else if(t.closest("[data-t12]"))go12();else if(t.closest("[data-pick]")){$("myseries").open=true;go("my-settings")}else if(t.closest("[data-star]"))pickDriver();else if(t.closest("[data-favs]"))go("favourites");else openHit(e)};
 
 /* Every page has its own #name, so the phone's back button and shared links work.
@@ -967,6 +987,7 @@ else if(d&&c){open_(c);const i=D.findIndex(x=>slug(x.name)===d[2]);if(i>=0)profi
 else if(c){open_(c);if((!forward||twelveTab)&&tabOf[c])show(tabOf[c]);else delete tabOf[c];twelveTab=false}
 else if(h.startsWith("event-"))eventPage(h.slice(6));
 else if(h.startsWith("track-"))trackPage(h.slice(6));
+else if(h==="calendar")calendar();
 else{page(PAGES[h]||"day");if(h==="find"){search();if(forward&&!browsing)$("q").focus();browsing=false}}}
 addEventListener("scroll",()=>{spot[trail[trail.length-1]]=scrollY},{passive:true});
 addEventListener("hashchange",()=>{moves++;const h=here(),was=forward;
