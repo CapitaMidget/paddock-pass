@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Paddock PI//Race weekends//EN
+BEGIN:VEVENT
+UID:20271105-phillip-island-vic@paddock-pass
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20271105
+DTEND;VALUE=DATE:20271108
+SUMMARY:Race weekend: Phillip Island 500
+LOCATION:Phillip Island\, Vic
+DESCRIPTION:Supercars\, Trans Am\, Aussie Racing Cars\, Touring Car Master
+ s
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

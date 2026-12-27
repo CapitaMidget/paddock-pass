@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Paddock PI//Race weekends//EN
+BEGIN:VEVENT
+UID:20270709-townsville-qld@paddock-pass
+DTSTAMP:20270101T000000Z
+DTSTART;VALUE=DATE:20270709
+DTEND;VALUE=DATE:20270712
+SUMMARY:Race weekend: Townsville\, Qld
+LOCATION:Townsville\, Qld
+DESCRIPTION:Supercars\, Carrera Cup\, V8 SuperUtes\, Trans Am\, Aussie Rac
+ ing Cars
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
